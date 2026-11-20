@@ -416,57 +416,102 @@ body {
   }
 }
 
-/* "Resume": a pencilled outline that is inked in on hover. */
-.sketch-btn rect {
-  width: calc(100% - 1px);
-  height: calc(100% - 1px);
-  fill: none;
+/* Hero buttons: plates of metal with two corners cut off, not pills. */
+.plate-btn {
+  --cut: 10px;
+  clip-path: polygon(
+    var(--cut) 0,
+    100% 0,
+    100% calc(100% - var(--cut)),
+    calc(100% - var(--cut)) 100%,
+    0 100%,
+    0 var(--cut)
+  );
 }
-.sketch-btn-draft {
-  stroke: rgba(243, 239, 232, 0.28);
-  stroke-width: 1;
-  stroke-dasharray: 3 4;
-  transition: opacity 400ms;
+/* The cold plate draws its own 1px edge with a second, inset clip. */
+.plate-btn-cold {
+  background: rgba(243, 239, 232, 0.16);
+  transition: background-color 400ms var(--ease-premium);
 }
-.sketch-btn-ink {
-  stroke: var(--color-ember-400);
-  stroke-width: 1.25;
-  stroke-dasharray: 1;
-  stroke-dashoffset: 1;
-  transition: stroke-dashoffset 750ms var(--ease-premium);
+.plate-btn-cold::before {
+  content: "";
+  position: absolute;
+  inset: 1px;
+  z-index: -2;
+  background: var(--color-ink-900);
+  clip-path: polygon(
+    calc(var(--cut) - 0.5px) 0,
+    100% 0,
+    100% calc(100% - var(--cut) + 0.5px),
+    calc(100% - var(--cut) + 0.5px) 100%,
+    0 100%,
+    0 calc(var(--cut) - 0.5px)
+  );
+  transition: background-color 400ms var(--ease-premium);
 }
-.sketch-btn:hover .sketch-btn-ink,
-.sketch-btn:focus-visible .sketch-btn-ink {
-  stroke-dashoffset: 0;
+.plate-btn-cold:hover,
+.plate-btn-cold:focus-visible {
+  background: var(--color-ember-500);
 }
-.sketch-btn:hover .sketch-btn-draft,
-.sketch-btn:focus-visible .sketch-btn-draft {
-  opacity: 0;
+.plate-btn-cold:hover::before,
+.plate-btn-cold:focus-visible::before {
+  background: var(--color-ink-850);
 }
 
-/* "Start a build": the hot end of the metal travels through the word. */
-.heat-cta-text {
-  background-image: linear-gradient(
-    90deg,
-    var(--color-white-hot) 0%,
-    var(--color-ember-300) 18%,
-    var(--color-ember-500) 36%,
-    var(--color-ember-200) 52%,
-    var(--color-ember-200) 100%
-  );
-  background-size: 260% 100%;
-  background-position: 100% 0;
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+/* "Start a build": the one call to action. At rest a glint of heat runs
+   through the letters every few seconds; on hover they catch in sequence,
+   lift, and a glow builds underneath. */
+.heat-char {
+  display: inline-block;
+  color: var(--color-ember-200);
+  animation: heat-glint 7s ease-in-out infinite;
+  animation-delay: calc(3s + var(--i) * 45ms);
   transition:
-    background-position 800ms var(--ease-premium),
-    filter 600ms var(--ease-premium);
+    color 350ms var(--ease-premium),
+    transform 450ms var(--ease-premium),
+    text-shadow 450ms var(--ease-premium);
+  transition-delay: calc(var(--i) * 28ms);
 }
-.heat-cta:hover .heat-cta-text,
-.heat-cta:focus-visible .heat-cta-text {
-  background-position: 0% 0;
-  filter: drop-shadow(0 0 10px rgba(244, 87, 13, 0.55));
+.heat-cta:hover .heat-char,
+.heat-cta:focus-visible .heat-char {
+  animation: none;
+  color: var(--color-white-hot);
+  transform: translateY(-2px);
+  text-shadow:
+    0 0 8px rgba(244, 87, 13, 0.9),
+    0 0 18px rgba(244, 87, 13, 0.45);
+}
+.heat-cta-glow {
+  position: absolute;
+  inset: 20% -6% 10% 2%;
+  z-index: -1;
+  border-radius: 999px;
+  background: radial-gradient(50% 60% at 50% 70%, rgba(244, 87, 13, 0.45), transparent 75%);
+  opacity: 0;
+  transform: scaleX(0.4);
+  transition:
+    opacity 450ms var(--ease-premium),
+    transform 600ms var(--ease-premium);
+}
+.heat-cta {
+  isolation: isolate;
+}
+.heat-cta:hover .heat-cta-glow,
+.heat-cta:focus-visible .heat-cta-glow {
+  opacity: 1;
+  transform: scaleX(1);
+}
+@keyframes heat-glint {
+  0%,
+  8%,
+  100% {
+    color: var(--color-ember-200);
+    text-shadow: none;
+  }
+  3% {
+    color: var(--color-white-hot);
+    text-shadow: 0 0 10px rgba(244, 87, 13, 0.85);
+  }
 }
 
 @keyframes marquee {
@@ -543,6 +588,7 @@ body {
   .wave-glyph .glyph-edge,
   .flame-breathe,
   .flame-flicker,
+  .heat-char,
   .blueprint::before {
     animation: none !important;
   }

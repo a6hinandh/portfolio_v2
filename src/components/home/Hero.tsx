@@ -11,17 +11,7 @@ import type { Profile } from "@/lib/content";
 const FADE = "linear-gradient(to bottom, #000 0%, #000 62%, transparent 100%)";
 const AFTER = 1.15; // when the supporting content follows the name in
 
-export type Tally = { value: number; label: string };
-
-export function Hero({
-  site,
-  tally,
-  since,
-}: {
-  site: Pick<Profile, "name" | "fullName" | "shortRole" | "location">;
-  tally: Tally[];
-  since: number;
-}) {
+export function Hero({ site }: { site: Pick<Profile, "name" | "fullName" | "shortRole" | "location"> }) {
   const sectionRef = useRef<HTMLElement>(null);
   const reduce = useReducedMotion();
 
@@ -84,7 +74,7 @@ export function Hero({
               <dt className="micro-label text-cream-faint">{item.k}</dt>
               <dd className="mt-1.5 font-display text-[0.98rem] font-medium leading-snug tracking-tight text-cream">
                 {item.v}
-                {item.sub ? <span className="block text-[0.85rem] font-normal text-cream-dim">{item.sub}</span> : null}
+                {item.sub ? <span className="font-normal text-cream-faint">{"  ·  "}{item.sub}</span> : null}
               </dd>
             </div>
           ))}
@@ -104,74 +94,55 @@ export function Hero({
           </m.div>
         </div>
 
-        {/* Who, what, and how much ----------------------------------------- */}
+        {/* What I do, and where to go next ------------------------------- */}
         <m.div
-          className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-end"
+          className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end lg:gap-12"
           style={reduce ? undefined : { opacity: fade }}
         >
-          <div>
-            <m.p
-              className="max-w-[30ch] font-display text-[1.2rem] font-medium leading-snug tracking-tight text-cream md:text-[1.45rem]"
-              initial={{ opacity: 0, y: 14 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.8, delay: AFTER, ease: EASE }}
-            >
-              I take ideas off the drawing board and{" "}
-              <span className="text-ember-400">forge them into things that ship.</span>
-            </m.p>
-
-            <m.div
-              className="mt-7 flex flex-wrap items-center gap-2"
-              initial={{ opacity: 0, y: 14 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.8, delay: AFTER + 0.1, ease: EASE }}
-            >
-              {/* Primary: heat rises through it from the bottom. */}
-              <Link
-                href="/#work"
-                className="group/cta tap relative isolate gap-3 overflow-hidden rounded-full bg-ember-500 px-6 text-ink-950"
-              >
-                <span
-                  aria-hidden
-                  className="absolute inset-0 -z-10 translate-y-full bg-gradient-to-t from-ember-300 via-ember-200 to-white-hot transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/cta:translate-y-0 group-focus-visible/cta:translate-y-0"
-                />
-                <span className="index-label font-semibold">See the work</span>
-                <span aria-hidden className="relative h-4 w-3 overflow-hidden text-[0.9rem] leading-4">
-                  <span className="absolute inset-0 transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/cta:translate-y-full">
-                    ↓
-                  </span>
-                  <span className="absolute inset-0 -translate-y-full transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/cta:translate-y-0">
-                    ↓
-                  </span>
-                </span>
-              </Link>
-
-              {/* Secondary: a sketched outline that gets drawn in on hover. */}
-              <Link href="/resume" className="sketch-btn tap relative px-6 text-cream">
-                <svg aria-hidden className="pointer-events-none absolute inset-0 h-full w-full overflow-visible">
-                  <rect className="sketch-btn-draft" x="0.5" y="0.5" rx="22" />
-                  <rect className="sketch-btn-ink" x="0.5" y="0.5" rx="22" pathLength={1} />
-                </svg>
-                <span className="index-label">Resume</span>
-              </Link>
-            </m.div>
-          </div>
-
-          {/* The tally, said as a sentence rather than shown as a dashboard. */}
           <m.p
-            className="max-w-[32ch] font-display text-[1.05rem] leading-[1.5] tracking-tight text-cream-dim md:text-[1.15rem] lg:ml-auto lg:text-right"
+            className="max-w-[30ch] font-display text-[1.2rem] font-medium leading-snug tracking-tight text-cream md:text-[1.45rem]"
             initial={{ opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: AFTER + 0.2, ease: EASE }}
+            transition={{ duration: 0.8, delay: AFTER, ease: EASE }}
           >
-            {tally.map((t, i) => (
-              <span key={t.label}>
-                <Num>{t.value}</Num> {t.label}
-                {i < tally.length - 2 ? ", " : i === tally.length - 2 ? " and " : ""}
-              </span>
-            ))}
-            {", "}since <Num>{since}</Num>.
+            I take ideas off the drawing board and{" "}
+            <span className="text-ember-400">forge them into things that ship.</span>
           </m.p>
+
+          <m.div
+            className="flex flex-wrap items-center gap-3 lg:justify-self-end"
+            initial={{ opacity: 0, y: 14 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8, delay: AFTER + 0.1, ease: EASE }}
+          >
+            {/* Primary: a cut plate of hot metal. On hover it heats from the
+                bottom up toward white, and the arrow drops through. */}
+            <Link href="/#work" className="plate-btn group/cta tap relative isolate gap-3 bg-ember-500 pl-6 pr-5 text-ink-950">
+              <span
+                aria-hidden
+                className="absolute inset-0 -z-10 translate-y-full bg-gradient-to-t from-ember-300 via-ember-200 to-white-hot transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/cta:translate-y-0 group-focus-visible/cta:translate-y-0"
+              />
+              <span className="index-label font-semibold">See the work</span>
+              <span aria-hidden className="relative h-4 w-3 overflow-hidden text-[0.9rem] leading-4">
+                <span className="absolute inset-0 transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/cta:translate-y-full">
+                  ↓
+                </span>
+                <span className="absolute inset-0 -translate-y-full transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/cta:translate-y-0">
+                  ↓
+                </span>
+              </span>
+            </Link>
+
+            {/* Secondary: the same cut plate, still cold. Hover brings up its
+                edge and a sheen slides across, like light catching steel. */}
+            <Link href="/resume" className="plate-btn plate-btn-cold group/res tap relative isolate overflow-hidden px-6 text-cream">
+              <span
+                aria-hidden
+                className="pointer-events-none absolute inset-y-0 -left-1/2 -z-[1] w-1/2 -skew-x-12 bg-gradient-to-r from-transparent via-cream/15 to-transparent transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/res:translate-x-[300%] group-focus-visible/res:translate-x-[300%]"
+              />
+              <span className="index-label">Resume</span>
+            </Link>
+          </m.div>
         </m.div>
 
         {/* Scroll cue */}
@@ -193,11 +164,5 @@ export function Hero({
         </m.div>
       </div>
     </section>
-  );
-}
-
-function Num({ children }: { children: number }) {
-  return (
-    <span className="font-stamp align-[-0.06em] text-[1.65em] leading-none text-cream">{children}</span>
   );
 }

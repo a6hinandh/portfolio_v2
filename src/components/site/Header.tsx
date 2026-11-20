@@ -85,10 +85,10 @@ export function Header({ name, handle }: { name: string; handle: string }) {
               <Image
                 src="/logo.png"
                 alt=""
-                width={28}
-                height={28}
+                width={22}
+                height={22}
                 priority
-                className="h-7 w-7 transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/mark:rotate-[-8deg] group-hover/mark:scale-110"
+                className="h-[22px] w-[22px] transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/mark:rotate-[-8deg] group-hover/mark:scale-110"
               />
               <span className="font-mono text-[0.95rem] font-medium tracking-tight text-cream">
                 <RollText text={handle} />
@@ -137,10 +137,16 @@ export function Header({ name, handle }: { name: string; handle: string }) {
                   </Link>
                 );
               })}
-              {/* The one call to action heats up instead of rolling over: the
-                  hot end of the metal travels through the word. */}
-              <a href="#contact" className="heat-cta index-label tap relative ml-4 pl-2">
-                <span className="heat-cta-text">Start a build</span>
+              {/* The one call to action behaves differently from the links: every
+                  few seconds a glint of heat runs through it so it gets noticed,
+                  and on hover the letters catch one after another and lift. */}
+              <a href="#contact" className="heat-cta index-label tap relative ml-4 pl-2" aria-label="Start a build">
+                <span aria-hidden className="heat-cta-glow" />
+                {Array.from("Start a build").map((ch, i) => (
+                  <span key={i} aria-hidden className="heat-char" style={{ "--i": i } as CSSProperties}>
+                    {ch === " " ? " " : ch}
+                  </span>
+                ))}
               </a>
             </nav>
 

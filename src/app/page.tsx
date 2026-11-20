@@ -21,9 +21,6 @@ export default async function Home() {
   const story = site.story;
   const contributions = await getContributions(site.githubUser);
   const featured = ledger.filter((e) => e.featured);
-  const hackathons = ledger.filter((e) => e.type === "Hackathon").length;
-  const tools = new Set(skillGroups.flatMap((g) => g.skills.map((s) => s.name))).size;
-  const firstYear = Math.min(...path.map((p) => Number(p.period.match(/\d{4}/)?.[0] ?? 9999)));
 
   const personJsonLd = {
     "@context": "https://schema.org",
@@ -39,15 +36,7 @@ export default async function Home() {
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd) }} />
 
-      <Hero
-        site={site}
-        tally={[
-          { value: ledger.length, label: "builds" },
-          { value: hackathons, label: "hackathons" },
-          { value: tools, label: "tools picked up" },
-        ]}
-        since={firstYear}
-      />
+      <Hero site={site} />
 
       <ProcessScene />
 
