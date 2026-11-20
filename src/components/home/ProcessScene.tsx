@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import {
   animate,
   m,
@@ -12,6 +12,7 @@ import {
   useTransform,
 } from "framer-motion";
 import { strike } from "@/components/forge/Sparks";
+import { getLenis } from "@/components/site/SmoothScroll";
 
 const STAGES = [
   { word: "Idea", line: "Every build starts as a sketch. Cheap to draw, easy to admire." },
@@ -34,6 +35,10 @@ const WINDUP = 0.26;
 const DROP = 0.11;
 const REBOUND = 0.16;
 const SETTLE = 0.42;
+// Where the scene holds while the blows land: hammer in view, bar at full heat.
+const HOLD_AT = 0.44;
+// Where it releases to afterwards: just past the last blow, still on Strike.
+const RELEASE_TO = 0.585;
 
 // Geometry of the scene, in viewBox units.
 const BAR = { cx: 410, base: 280, w: 200, h: 46 };
@@ -53,7 +58,6 @@ function LiveProcess() {
   const hammerRef = useRef<SVGGElement>(null);
   const flashRef = useRef<SVGCircleElement>(null);
   const svgRef = useRef<SVGSVGElement>(null);
-  const lastP = useRef(0);
   const [stage, setStage] = useState(0);
   const [hits, setHits] = useState(0);
 
@@ -85,14 +89,11 @@ function LiveProcess() {
     [22, 22, 1250, 1190, 980, 900, 64, 24],
   );
   const tempText = useTransform(temp, (t) => `${Math.round(t).toString().padStart(4, "0")}°C`);
-  const progressBar = useTransform(p, [0, 1], [0, 1]);
 
   // --- Motion values the SVG reads (set as attributes, around exact pivots) ---
   const angle = useMotionValue(RAISED);
   const sx = useMotionValue(SX[0]);
   const sy = useMotionValue(SY[0]);
-  const shown = useRef(0); // blows the bar currently shows
-  const busy = useRef<Promise<void>>(Promise.resolve());
 
   const drawBar = () => {
     const v = p.get();
@@ -135,48 +136,104 @@ function LiveProcess() {
     animate(sy, [sy.get(), ty * 0.82, ty * 1.04, ty], { duration: 0.45, times: [0, 0.18, 0.55, 1], ease: "easeOut" });
   }
 
-  /** One full swing. Blows queue, so scrolling fast still lands every one in order. */
-  function blow(i: number) {
-    busy.current = busy.current.then(
+  /** One full swing. Resolves once the hammer has come off the metal. */
+  function swing(i: number) {
+    return new Promise<void>((done) => {
+      const total = WINDUP + DROP + REBOUND + SETTLE;
+      const at = (t: number) => t / total;
+      animate(angle, [angle.get(), RAISED + 8, HIT_ANGLE[i], HIT_ANGLE[i] + 7, RAISED], {
+        duration: total,
+        times: [0, at(WINDUP), at(WINDUP + DROP), at(WINDUP + DROP + REBOUND), 1],
+        // Slow lift, a fast drop that accelerates into the metal, a quick
+        // bounce off it, and an easy return.
+        ease: [
+          [0.3, 0, 0.3, 1],
+          [0.55, 0, 1, 0.45],
+          [0, 0.6, 0.4, 1],
+          [0.4, 0, 0.2, 1],
+        ],
+      });
+      window.setTimeout(() => {
+        impact(i);
+        setHits(i + 1);
+      }, (WINDUP + DROP) * 1000);
+      window.setTimeout(done, (WINDUP + DROP + REBOUND + 0.08) * 1000);
+    });
+  }
+
+  // `aim` is how many blows the bar has been promised (set the moment a blow is
+  // queued, so a burst of scroll events never queues the same blow twice).
+  const aim = useRef(0);
+  const lastRaw = useRef<number | null>(null);
+  const holding = useRef(false);
+  const queue = useRef<Promise<void>>(Promise.resolve());
+  const enqueue = (job: () => Promise<void> | void) => {
+    queue.current = queue.current.then(job);
+  };
+
+  /** Scroll position (px) for a given progress through the scene. */
+  const scrollFor = (progress: number) => {
+    const el = sectionRef.current;
+    if (!el) return window.scrollY;
+    const top = el.getBoundingClientRect().top + window.scrollY;
+    return top + (el.offsetHeight - window.innerHeight) * progress;
+  };
+
+  /**
+   * Coming down into the strike for the first time, however fast: the scene
+   * holds with the hammer in view, all three blows land in full, then it lets
+   * go and glides on to just past the last one. Nobody scrolls past the work.
+   */
+  function forge() {
+    holding.current = true;
+    aim.current = IMPACTS.length;
+    const lenis = getLenis();
+    const y = scrollFor(HOLD_AT);
+    if (lenis) {
+      lenis.scrollTo(y, { immediate: true, force: true });
+      lenis.stop();
+    } else {
+      window.scrollTo({ top: y, behavior: "instant" });
+      document.documentElement.style.overflow = "hidden";
+    }
+    // Let the scene settle at the hold point before the first lift.
+    enqueue(() => new Promise((res) => window.setTimeout(res, 260)));
+    IMPACTS.forEach((_, i) => enqueue(() => swing(i)));
+    enqueue(
       () =>
-        new Promise<void>((done) => {
-          // Flicked past the whole strike stage? Don't keep swinging a hammer
-          // that has already faded out: the metal just takes its shape.
-          if (p.get() > IMPACTS[IMPACTS.length - 1] + 0.035) {
-            shown.current = i + 1;
-            animate(sx, SX[i + 1], { type: "spring", stiffness: 160, damping: 22 });
-            animate(sy, SY[i + 1], { type: "spring", stiffness: 160, damping: 22 });
-            done();
-            return;
-          }
-          const from = angle.get();
-          const total = WINDUP + DROP + REBOUND + SETTLE;
-          const at = (t: number) => t / total;
-          animate(angle, [from, RAISED + 8, HIT_ANGLE[i], HIT_ANGLE[i] + 7, RAISED], {
-            duration: total,
-            times: [0, at(WINDUP), at(WINDUP + DROP), at(WINDUP + DROP + REBOUND), 1],
-            // Slow lift, a fast drop that accelerates into the metal, a quick
-            // bounce off it, and an easy return.
-            ease: [
-              [0.3, 0, 0.3, 1],
-              [0.55, 0, 1, 0.45],
-              [0, 0.6, 0.4, 1],
-              [0.4, 0, 0.2, 1],
-            ],
-          });
+        new Promise<void>((res) => {
           window.setTimeout(() => {
-            impact(i);
-            shown.current = i + 1;
-          }, (WINDUP + DROP) * 1000);
-          window.setTimeout(done, (WINDUP + DROP + REBOUND) * 1000);
+            // The glide onward passes back over the blow points, so the hold
+            // only ends once it has arrived.
+            let released = false;
+            const release = () => {
+              if (released) return;
+              released = true;
+              holding.current = false;
+              lastRaw.current = scrollYProgress.get();
+              res();
+            };
+            if (lenis) {
+              lenis.start();
+              lenis.scrollTo(scrollFor(RELEASE_TO), { duration: 0.9, force: true, onComplete: release });
+              // If the visitor scrolls during the glide, Lenis drops it without
+              // completing; the hold still ends.
+              window.setTimeout(release, 1300);
+            } else {
+              document.documentElement.style.overflow = "";
+              window.scrollTo({ top: scrollFor(RELEASE_TO), behavior: "smooth" });
+              window.setTimeout(release, 900);
+            }
+          }, 380);
         }),
     );
   }
 
   /** Scrolling back up past a blow: the bar eases back to its earlier shape. */
-  function unblow(n: number) {
-    busy.current = busy.current.then(() => {
-      shown.current = n;
+  function unforge(n: number) {
+    aim.current = n;
+    enqueue(() => {
+      setHits(n);
       animate(sx, SX[n], { type: "spring", stiffness: 160, damping: 22 });
       animate(sy, SY[n], { type: "spring", stiffness: 160, damping: 22 });
     });
@@ -185,18 +242,43 @@ function LiveProcess() {
   useMotionValueEvent(p, "change", (v) => {
     drawBar(); // the lift at the end follows scroll directly
 
-    const prev = lastP.current;
-    IMPACTS.forEach((t, i) => {
-      if (prev < t && v >= t) blow(i);
-      else if (prev > t && v <= t) unblow(i);
-    });
-    lastP.current = v;
-
-    const n = IMPACTS.filter((t) => v >= t).length;
     const s = Math.min(STAGES.length - 1, Math.floor(v * STAGES.length));
     setStage((cur) => (cur === s ? cur : s));
-    setHits((cur) => (cur === n ? cur : n));
+    if (holding.current) return;
+
+    // Read the raw scroll, not the spring: a fast flick must still be caught.
+    const raw = scrollYProgress.get();
+    const due = IMPACTS.filter((t) => Math.max(v, raw) >= t).length;
+    const from = lastRaw.current;
+    lastRaw.current = raw;
+    if (due > aim.current) {
+      if (aim.current === 0 && from !== null && from < IMPACTS[0]) forge();
+      else if (aim.current === 0) {
+        // Arrived from below (scrolling back up, or a reload mid-page): the
+        // work is already done, so the bar is simply in its struck shape.
+        aim.current = due;
+        setHits(due);
+        sx.set(SX[due]);
+        sy.set(SY[due]);
+      } else
+        for (let i = aim.current; i < due; i++) {
+          aim.current = i + 1;
+          enqueue(() => swing(i));
+        }
+    } else if (due < aim.current && Math.max(v, raw) < IMPACTS[aim.current - 1] - 0.01) {
+      unforge(due);
+    }
   });
+
+  // Never leave the page locked if the scene unmounts mid-hold.
+  useEffect(
+    () => () => {
+      if (!holding.current) return;
+      getLenis()?.start();
+      document.documentElement.style.overflow = "";
+    },
+    [],
+  );
 
   return (
     <section
@@ -483,13 +565,6 @@ function LiveProcess() {
             </svg>
           </m.div>
         </div>
-
-        {/* Whole-scene progress, along the bottom edge. */}
-        <m.div
-          aria-hidden
-          className="absolute inset-x-0 bottom-0 h-px origin-left bg-gradient-to-r from-steel-600 via-ember-500 to-white-hot"
-          style={{ scaleX: progressBar }}
-        />
       </div>
     </section>
   );
