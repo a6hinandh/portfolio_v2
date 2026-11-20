@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Hero } from "@/components/home/Hero";
-import { ProcessScene } from "@/components/home/ProcessScene";
+import { ProcessScene, type ProcessProof } from "@/components/home/ProcessScene";
 import { HeatRecord } from "@/components/home/HeatRecord";
 import { ToolWall } from "@/components/home/ToolWall";
 import { Hallmarks } from "@/components/home/Hallmarks";
@@ -10,7 +10,7 @@ import { getContributions } from "@/lib/github";
 import { SectionHead } from "@/components/forge/SectionHead";
 import { ForgedPlate } from "@/components/work/ForgedPlate";
 import { MaskReveal, Reveal } from "@/components/motion";
-import { getAchievements, getProfile, getProjects, getSkills, getTimeline, toCard } from "@/lib/content";
+import { getAchievements, getPrinciples, getProfile, getProjects, getSkills, getTimeline, toCard } from "@/lib/content";
 
 export default async function Home() {
   const site = getProfile();
@@ -21,6 +21,30 @@ export default async function Home() {
   const story = site.story;
   const contributions = await getContributions(site.githubUser);
   const featured = ledger.filter((e) => e.featured);
+
+  // What the process scene shows at each stage: real work, straight from the
+  // content files, so it stays current without anyone touching the scene.
+  const proof: ProcessProof = {
+    ideas: ledger.map((e) => e.title),
+    fuel: skillGroups
+      .flatMap((g) => g.skills)
+      .sort((a, b) => b.builds - a.builds)
+      .slice(0, 8)
+      .map((s) => s.name),
+    strikes: beyond
+      .filter((a) => a.kind === "hackathon")
+      .slice(0, 3)
+      .map((a) => ({ mark: a.mark, org: a.org })),
+    instincts: getPrinciples().map((p) => p.title),
+    shipped: featured.map((e) => ({
+      title: e.title,
+      meta: `${e.type} · ${e.year}`,
+      summary: e.summary,
+      hallmark: e.hallmark,
+      href: e.hasPage ? `/work/${e.slug}` : (e.live ?? e.repo ?? "/work"),
+      external: !e.hasPage && Boolean(e.live ?? e.repo),
+    })),
+  };
 
   const personJsonLd = {
     "@context": "https://schema.org",
@@ -38,7 +62,7 @@ export default async function Home() {
 
       <Hero site={site} />
 
-      <ProcessScene />
+      <ProcessScene proof={proof} />
 
       {/* 01 — Off the anvil ---------------------------------------------- */}
       <section id="work" data-stage="Work" className="section-y relative">
