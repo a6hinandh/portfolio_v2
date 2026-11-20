@@ -217,26 +217,34 @@ body {
   );
 }
 
-/* Blueprint paper: the grid ideas are drawn on. */
+/* Drifting heat: soft currents of warm and cool air moving across the room.
+   No lines, no grid. Nothing to line things up against, just a slow flow. */
 @utility blueprint {
-  background-image:
-    linear-gradient(to right, rgba(243, 239, 232, 0.045) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(243, 239, 232, 0.045) 1px, transparent 1px),
-    linear-gradient(to right, rgba(243, 239, 232, 0.02) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(243, 239, 232, 0.02) 1px, transparent 1px);
-  background-size:
-    96px 96px,
-    96px 96px,
-    24px 24px,
-    24px 24px;
+  overflow: hidden;
+  isolation: isolate;
+  &::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: -25%;
+    pointer-events: none;
+    background-image:
+      radial-gradient(32% 28% at 22% 30%, rgba(244, 87, 13, 0.07), transparent 70%),
+      radial-gradient(26% 32% at 78% 22%, rgba(140, 158, 186, 0.05), transparent 70%),
+      radial-gradient(38% 34% at 60% 74%, rgba(244, 87, 13, 0.05), transparent 72%),
+      radial-gradient(28% 26% at 32% 80%, rgba(255, 176, 122, 0.035), transparent 70%);
+    /* Moved with transform, not background-position: the compositor slides
+       a finished layer instead of repainting the screen every frame. */
+    animation: heat-drift 38s ease-in-out infinite alternate;
+    will-change: transform;
+  }
 }
 
-/* Raised steel surface. Elevation is tone and a hairline, never a drop shadow. */
+/* Raised steel surface. Elevation is tone alone: no hairline, no drop shadow. */
 @utility plate {
   background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.025), transparent 40%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.03), transparent 55%),
     var(--color-ink-900);
-  border: 1px solid var(--color-ink-700);
 }
 
 @utility tap {
@@ -301,6 +309,166 @@ body {
   }
 }
 
+@keyframes heat-drift {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  33% {
+    transform: translate3d(-9%, 5%, 0);
+  }
+  66% {
+    transform: translate3d(6%, -7%, 0);
+  }
+  100% {
+    transform: translate3d(-4%, 8%, 0);
+  }
+}
+
+/* The hero name: a wave runs through the letters. As it passes, each one lifts
+   a touch and goes back to a glowing edge, as if pulled back into the fire,
+   then sets again. The edge is a silhouette (stacked shadows behind a dark
+   fill), not a text stroke: strokes trace the font's overlapping contours and
+   draw stray lines through letters like A. */
+@keyframes glyph-lift {
+  0%,
+  30%,
+  100% {
+    transform: translateY(0);
+  }
+  12% {
+    transform: translateY(-0.025em);
+  }
+}
+
+@keyframes glyph-edge {
+  0%,
+  30%,
+  100% {
+    opacity: 0;
+  }
+  10%,
+  15% {
+    opacity: 1;
+  }
+}
+
+.wave-glyph {
+  animation: glyph-lift var(--wave-cycle, 5.5s) cubic-bezier(0.45, 0, 0.25, 1) infinite both;
+  animation-delay: calc(var(--wave-start, 2s) + var(--i) * 0.11s);
+}
+.wave-glyph .glyph-edge {
+  color: var(--color-ink-950);
+  --e: 0.014em;
+  --c: var(--color-ember-400);
+  filter: drop-shadow(var(--e) 0 0 var(--c)) drop-shadow(calc(var(--e) * -1) 0 0 var(--c))
+    drop-shadow(0 var(--e) 0 var(--c)) drop-shadow(0 calc(var(--e) * -1) 0 var(--c))
+    drop-shadow(0 0 0.05em rgba(244, 87, 13, 0.45));
+  will-change: opacity;
+  animation: glyph-edge var(--wave-cycle, 5.5s) cubic-bezier(0.45, 0, 0.25, 1) infinite both;
+  animation-delay: calc(var(--wave-start, 2s) + var(--i) * 0.11s);
+}
+
+/* Text that turns over on hover: characters roll up one after another. */
+.roll-char > span {
+  transition: transform 520ms var(--ease-premium);
+  transition-delay: calc(var(--i) * 22ms);
+}
+.roll:hover .roll-char > span,
+.roll:focus-visible .roll-char > span {
+  transform: translateY(-100%);
+}
+
+/* Hero fire. Two layers on different, non-repeating-feeling rhythms. */
+.flame-breathe {
+  animation: flame-breathe 6.5s ease-in-out infinite;
+}
+.flame-flicker {
+  animation: flame-flicker 3.1s ease-in-out infinite;
+}
+@keyframes flame-breathe {
+  0%,
+  100% {
+    opacity: 0.85;
+  }
+  45% {
+    opacity: 1;
+  }
+  70% {
+    opacity: 0.9;
+  }
+}
+@keyframes flame-flicker {
+  0%,
+  100% {
+    opacity: 0.7;
+  }
+  18% {
+    opacity: 1;
+  }
+  32% {
+    opacity: 0.6;
+  }
+  55% {
+    opacity: 0.95;
+  }
+  78% {
+    opacity: 0.75;
+  }
+}
+
+/* "Resume": a pencilled outline that is inked in on hover. */
+.sketch-btn rect {
+  width: calc(100% - 1px);
+  height: calc(100% - 1px);
+  fill: none;
+}
+.sketch-btn-draft {
+  stroke: rgba(243, 239, 232, 0.28);
+  stroke-width: 1;
+  stroke-dasharray: 3 4;
+  transition: opacity 400ms;
+}
+.sketch-btn-ink {
+  stroke: var(--color-ember-400);
+  stroke-width: 1.25;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset 750ms var(--ease-premium);
+}
+.sketch-btn:hover .sketch-btn-ink,
+.sketch-btn:focus-visible .sketch-btn-ink {
+  stroke-dashoffset: 0;
+}
+.sketch-btn:hover .sketch-btn-draft,
+.sketch-btn:focus-visible .sketch-btn-draft {
+  opacity: 0;
+}
+
+/* "Start a build": the hot end of the metal travels through the word. */
+.heat-cta-text {
+  background-image: linear-gradient(
+    90deg,
+    var(--color-white-hot) 0%,
+    var(--color-ember-300) 18%,
+    var(--color-ember-500) 36%,
+    var(--color-ember-200) 52%,
+    var(--color-ember-200) 100%
+  );
+  background-size: 260% 100%;
+  background-position: 100% 0;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  transition:
+    background-position 800ms var(--ease-premium),
+    filter 600ms var(--ease-premium);
+}
+.heat-cta:hover .heat-cta-text,
+.heat-cta:focus-visible .heat-cta-text {
+  background-position: 0% 0;
+  filter: drop-shadow(0 0 10px rgba(244, 87, 13, 0.55));
+}
+
 @keyframes marquee {
   from {
     transform: translateX(0);
@@ -330,6 +498,12 @@ body {
 
 .ignite {
   animation: ignite 0.9s var(--ease-premium) both;
+}
+
+/* The marquee fades in and out at the screen edges instead of sitting in a band. */
+.marquee-fade {
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
 }
 
 @utility marquee {
@@ -364,6 +538,13 @@ body {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.08s !important;
+  }
+  .wave-glyph,
+  .wave-glyph .glyph-edge,
+  .flame-breathe,
+  .flame-flicker,
+  .blueprint::before {
+    animation: none !important;
   }
 }
 

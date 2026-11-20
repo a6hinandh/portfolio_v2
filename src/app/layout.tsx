@@ -81,7 +81,7 @@ export default function RootLayout({
           Skip to content
         </a>
         <MotionProvider>
-          <Header name={site.name} />
+          <Header name={site.name} handle={site.githubUser} />
           <main id="main" className="relative flex-1">
             {children}
           </main>

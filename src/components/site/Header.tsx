@@ -1,20 +1,22 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { AnimatePresence, m, useMotionValueEvent, useScroll, useSpring } from "framer-motion";
 import { EASE } from "@/components/motion";
 import { navLinks } from "@/lib/nav";
 import { getLenis } from "@/components/site/SmoothScroll";
 
-export function Header({ name }: { name: string }) {
+export function Header({ name, handle }: { name: string; handle: string }) {
   const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
   const [hidden, setHidden] = useState(false);
   const [open, setOpen] = useState(false);
   const toggleRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
+  const [hovered, setHovered] = useState<string | null>(null);
 
   const { scrollY, scrollYProgress } = useScroll();
   const heat = useSpring(scrollYProgress, { stiffness: 140, damping: 30, restDelta: 0.001 });
@@ -74,37 +76,71 @@ export function Header({ name }: { name: string }) {
         transition={{ duration: 0.4, ease: EASE }}
       >
         <div
-          className={`transition-[background-color,border-color,backdrop-filter] duration-500 ${
-            scrolled || open ? "border-b border-ink-700/80 bg-ink-950/80 backdrop-blur-md" : "border-b border-transparent"
+          className={`transition-[background-color,backdrop-filter] duration-500 ${
+            scrolled || open ? "bg-ink-950/75 backdrop-blur-md" : ""
           }`}
         >
           <div className="rail flex h-16 items-center justify-between gap-6">
-            <Link href="/" className="group/mark tap gap-3" aria-label={`${name}, home`}>
-              <Monogram />
-              <span className="font-stamp text-[1.2rem] leading-none text-cream">{name}</span>
+            <Link href="/" className="group/mark roll tap gap-2.5" aria-label={`${name}, home`}>
+              <Image
+                src="/logo.png"
+                alt=""
+                width={28}
+                height={28}
+                priority
+                className="h-7 w-7 transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/mark:rotate-[-8deg] group-hover/mark:scale-110"
+              />
+              <span className="font-mono text-[0.95rem] font-medium tracking-tight text-cream">
+                <RollText text={handle} />
+              </span>
             </Link>
 
-            <nav aria-label="Primary" className="hidden items-center gap-1 md:flex">
-              {navLinks.map((l) => (
-                <Link
-                  key={l.href}
-                  href={l.href}
-                  aria-current={isActive(l.href) ? "page" : undefined}
-                  className={`index-label tap relative px-3.5 transition-colors ${
-                    isActive(l.href) ? "text-cream" : "text-cream-dim hover:text-cream"
-                  }`}
-                >
-                  {l.label}
-                  {isActive(l.href) ? (
-                    <span aria-hidden className="absolute inset-x-3.5 bottom-2.5 h-px bg-ember-500" />
-                  ) : null}
-                </Link>
-              ))}
-              <a
-                href="#contact"
-                className="index-label tap ml-3 rounded-sm border border-ember-600/70 bg-ember-500/10 px-4 text-ember-200 transition-colors hover:bg-ember-500 hover:text-ink-950"
-              >
-                Start a build
+            <nav
+              aria-label="Primary"
+              className="hidden items-center gap-1 md:flex"
+              onPointerLeave={() => setHovered(null)}
+            >
+              {navLinks.map((l) => {
+                const active = isActive(l.href);
+                const lit = hovered ? hovered === l.href : active;
+                return (
+                  <Link
+                    key={l.href}
+                    href={l.href}
+                    aria-current={active ? "page" : undefined}
+                    onPointerEnter={() => setHovered(l.href)}
+                    onFocus={() => setHovered(l.href)}
+                    onBlur={() => setHovered(null)}
+                    className={`roll index-label tap relative isolate px-4 transition-colors duration-300 ${
+                      lit ? "text-cream" : "text-cream-dim"
+                    }`}
+                  >
+                    {lit ? (
+                      <m.span
+                        layoutId="nav-heat"
+                        aria-hidden
+                        className="pointer-events-none absolute inset-x-1 inset-y-1.5 -z-10 rounded-full"
+                        style={{
+                          background:
+                            "radial-gradient(60% 85% at 50% 100%, rgba(244,87,13,0.28), rgba(244,87,13,0.07) 55%, transparent 78%)",
+                        }}
+                        transition={{ type: "spring", stiffness: 380, damping: 32 }}
+                      />
+                    ) : null}
+                    <RollText text={l.label} />
+                    {active ? (
+                      <span
+                        aria-hidden
+                        className="ember-breathe absolute left-1/2 top-[calc(100%-0.85rem)] h-1 w-1 -translate-x-1/2 rounded-full bg-ember-500"
+                      />
+                    ) : null}
+                  </Link>
+                );
+              })}
+              {/* The one call to action heats up instead of rolling over: the
+                  hot end of the metal travels through the word. */}
+              <a href="#contact" className="heat-cta index-label tap relative ml-4 pl-2">
+                <span className="heat-cta-text">Start a build</span>
               </a>
             </nav>
 
@@ -158,7 +194,6 @@ export function Header({ name }: { name: string }) {
                   initial={{ opacity: 0, y: 24 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.5, delay: 0.12 + i * 0.05, ease: EASE }}
-                  className="border-b border-ink-700"
                 >
                   <Link
                     href={l.href}
@@ -180,15 +215,27 @@ export function Header({ name }: { name: string }) {
   );
 }
 
-/** A maker's mark: initials in a struck square, which warms on hover. */
-function Monogram() {
+/**
+ * Text that rolls on hover: each character slides up and is replaced by its
+ * twin from below, one after another, so the word turns over like a wave.
+ * Driven by the `.roll` parent's hover/focus state in CSS.
+ */
+function RollText({ text, hot = false }: { text: string; hot?: boolean }) {
   return (
-    <span
-      aria-hidden
-      className="relative flex h-8 w-8 items-center justify-center rounded-[3px] border border-ink-500 bg-ink-900 font-mono text-[0.68rem] font-bold tracking-tight text-cream transition-colors duration-300 group-hover/mark:border-ember-500 group-hover/mark:text-ember-300"
-    >
-      AB
-      <span className="absolute -bottom-px -right-px h-1.5 w-1.5 bg-ember-500" />
+    <span className="roll-text relative inline-flex overflow-hidden" aria-label={text}>
+      {Array.from(text).map((ch, i) => (
+        <span
+          key={i}
+          aria-hidden
+          className="roll-char relative inline-block"
+          style={{ "--i": i } as CSSProperties}
+        >
+          <span className="block">{ch === " " ? " " : ch}</span>
+          <span className={`absolute left-0 top-full block ${hot ? "text-molten" : "text-ember-300"}`}>
+            {ch === " " ? " " : ch}
+          </span>
+        </span>
+      ))}
     </span>
   );
 }

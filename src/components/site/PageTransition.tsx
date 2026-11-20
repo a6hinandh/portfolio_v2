@@ -16,6 +16,15 @@ const LABELS: Record<string, string> = {
   ...Object.fromEntries(navLinks.map((l) => [l.href, l.label])),
 };
 
+/** "/about/" and "/about" are the same page (the site exports with trailing slashes). */
+function labelFor(pathname: string) {
+  const path = pathname.length > 1 ? pathname.replace(/\/+$/, "") : pathname;
+  if (LABELS[path]) return LABELS[path];
+  // A case study: "/work/climorae" → "Climorae".
+  const last = path.split("/").filter(Boolean).pop() ?? "";
+  return last.replace(/-/g, " ").replace(/\b\w/g,(c) => c.toUpperCase());
+}
+
 /**
  * Between pages the screen is re-forged: a slab of dark metal with a molten
  * edge rises over the old page, throwing sparks as it goes, names where you're
@@ -55,7 +64,7 @@ export function PageTransition() {
 
       e.preventDefault();
       state.current = "covering";
-      setLabel(LABELS[url.pathname] ?? url.pathname.split("/").filter(Boolean).pop() ?? "");
+      setLabel(labelFor(url.pathname));
       setActive(true);
       router.prefetch(url.pathname);
 
@@ -141,7 +150,7 @@ export function PageTransition() {
         {/* Where you're headed */}
         <div className="absolute inset-0 flex flex-col items-center justify-center">
           <p className="index-label mb-4 text-ember-500">Forging</p>
-          <p className="font-stamp text-molten text-[clamp(3.5rem,2rem+8vw,9rem)] leading-none">{label}</p>
+          <p className="font-stamp text-molten px-[0.06em] py-[0.08em] text-[clamp(3.5rem,2rem+8vw,9rem)] leading-none">{label}</p>
         </div>
       </m.div>
     </div>

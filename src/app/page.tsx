@@ -41,18 +41,18 @@ export default async function Home() {
 
       <Hero
         site={site}
-        readouts={[
-          { label: "Builds", value: String(ledger.length).padStart(2, "0") },
-          { label: "Hacks", value: String(hackathons).padStart(2, "0") },
-          { label: "Tools", value: String(tools) },
-          { label: "Since", value: String(firstYear) },
+        tally={[
+          { value: ledger.length, label: "builds" },
+          { value: hackathons, label: "hackathons" },
+          { value: tools, label: "tools picked up" },
         ]}
+        since={firstYear}
       />
 
       <ProcessScene />
 
       {/* 01 — Off the anvil ---------------------------------------------- */}
-      <section id="work" data-stage="Work" className="section-y relative border-t border-ink-700">
+      <section id="work" data-stage="Work" className="section-y relative">
         <div className="rail">
           <SectionHead
             code="01 · Off the anvil"
@@ -73,7 +73,7 @@ export default async function Home() {
       </section>
 
       {/* Marquee of everything else on the rack ------------------------- */}
-      <div aria-hidden className="overflow-hidden border-y border-ink-700 bg-ink-900 py-5">
+      <div aria-hidden className="marquee-fade overflow-hidden py-5">
         <div className="marquee flex w-max gap-10">
           {[...ledger, ...ledger].map((e, i) => (
             <span key={i} className="font-stamp flex items-center gap-10 text-[2.25rem] leading-none text-sketch">
@@ -99,7 +99,7 @@ export default async function Home() {
 
       {/* 03 — A year at the anvil (live from GitHub) ----------------------- */}
       {contributions ? (
-        <section data-stage="Year" className="section-y relative border-t border-ink-700">
+        <section data-stage="Year" className="section-y relative">
           <div className="rail">
             <SectionHead
               code="03 · A year at the anvil"
@@ -113,7 +113,7 @@ export default async function Home() {
       ) : null}
 
       {/* 04 — The tool wall ---------------------------------------------- */}
-      <section data-stage="Tools" className="section-y relative border-t border-ink-700 bg-ink-990">
+      <section data-stage="Tools" className="section-y relative">
         <div className="rail">
           <SectionHead
             code="04 · The tool wall"
@@ -126,7 +126,7 @@ export default async function Home() {
       </section>
 
       {/* 05 — Hallmarks -------------------------------------------------- */}
-      <section data-stage="Marks" className="section-y relative border-t border-ink-700">
+      <section data-stage="Marks" className="section-y relative">
         <div className="rail">
           <SectionHead
             code="05 · Hallmarks"
@@ -140,7 +140,7 @@ export default async function Home() {
       </section>
 
       {/* 06 — The smith -------------------------------------------------- */}
-      <section data-stage="Smith" className="section-y relative border-t border-ink-700">
+      <section data-stage="Smith" className="section-y relative">
         <div className="rail grid items-center gap-12 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] lg:gap-20">
           <div>
             <Reveal>
@@ -168,7 +168,7 @@ export default async function Home() {
           </div>
 
           <MaskReveal className="relative mx-auto w-full max-w-sm lg:mr-0">
-            <figure className="group/photo relative aspect-[4/5] overflow-hidden rounded-md border border-ink-700 bg-ink-900">
+            <figure className="group/photo relative aspect-[4/5] overflow-hidden rounded-md bg-ink-900">
               <Image
                 src="/portrait.jpeg"
                 alt={`${site.fullName} portrait`}

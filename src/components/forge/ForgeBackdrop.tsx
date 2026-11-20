@@ -57,6 +57,20 @@ export function ForgeBackdrop({
     const ctx = canvas.getContext("2d", { alpha: true });
     if (!ctx) return;
 
+    // One soft halo, drawn once and stamped for every hot ember. Building a
+    // fresh gradient per ember per frame was the single biggest cost here.
+    const halo = document.createElement("canvas");
+    halo.width = halo.height = 64;
+    const hctx = halo.getContext("2d");
+    if (hctx) {
+      const g = hctx.createRadialGradient(32, 32, 0, 32, 32, 32);
+      g.addColorStop(0, "rgba(255, 214, 176, 1)");
+      g.addColorStop(0.35, "rgba(244, 87, 13, 0.5)");
+      g.addColorStop(1, "rgba(244, 87, 13, 0)");
+      hctx.fillStyle = g;
+      hctx.fillRect(0, 0, 64, 64);
+    }
+
     let embers: Ember[] = [];
     let raf = 0;
     let width = 0;
@@ -74,7 +88,7 @@ export function ForgeBackdrop({
       const ox = width * src.x + (Math.random() - 0.5) * spread;
       const oy = height * src.y + Math.random() * 40;
       const maxLife = 5 + Math.random() * 7;
-      const hot = Math.random() < 0.16;
+      const hot = Math.random() < 0.22;
       return {
         x: seeded ? Math.random() * width : ox,
         y: seeded ? Math.random() * height : oy,
@@ -101,7 +115,7 @@ export function ForgeBackdrop({
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       // Density scales with area but is hard-capped so phones never suffer.
       const base = Math.round((width * height) / 16000);
-      const count = Math.max(14, Math.min(92, Math.round(base * opts.current.density)));
+      const count = Math.max(16, Math.min(window.innerWidth < 640 ? 60 : 120, Math.round(base * opts.current.density)));
       embers = Array.from({ length: count }, () => spawn(true));
     };
 
@@ -110,6 +124,7 @@ export function ForgeBackdrop({
       last = now;
       ctx.clearRect(0, 0, width, height);
       ctx.globalCompositeOperation = "lighter";
+      ctx.lineCap = "round";
 
       const globalAlpha = opts.current.intensity;
 
@@ -144,16 +159,19 @@ export function ForgeBackdrop({
         const a = e.alpha * fadeIn * fadeOut * flicker * globalAlpha;
         if (a <= 0.004) continue;
 
-        // Hot embers get a soft halo; cool ones are a single cheap dot.
+        // Hot embers get a soft halo and a short streak: the path they just
+        // climbed, which is what makes them read as rising sparks, not dots.
         if (e.hot) {
-          const halo = ctx.createRadialGradient(x, e.y, 0, x, e.y, e.r * 5);
-          halo.addColorStop(0, `rgba(255, 214, 176, ${a})`);
-          halo.addColorStop(0.35, `rgba(244, 87, 13, ${a * 0.5})`);
-          halo.addColorStop(1, "rgba(244, 87, 13, 0)");
-          ctx.fillStyle = halo;
+          const size = e.r * 10;
+          ctx.globalAlpha = a;
+          ctx.drawImage(halo, x - size / 2, e.y - size / 2, size, size);
+          ctx.globalAlpha = 1;
+          ctx.strokeStyle = `rgba(255, 176, 122, ${a * 0.55})`;
+          ctx.lineWidth = e.r * 0.9;
           ctx.beginPath();
-          ctx.arc(x, e.y, e.r * 5, 0, Math.PI * 2);
-          ctx.fill();
+          ctx.moveTo(x, e.y);
+          ctx.lineTo(x - e.vx * 0.12 - Math.cos(e.phase) * e.sway * 0.06, e.y + e.vy * 0.22);
+          ctx.stroke();
         }
 
         ctx.beginPath();
