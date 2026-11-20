@@ -1,8 +1,7 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
+import { useId, useRef, useState } from "react";
 import {
-  AnimatePresence,
   animate,
   m,
   useMotionValueEvent,
@@ -10,46 +9,15 @@ import {
   useScroll,
   useSpring,
   useTransform,
-  type MotionValue,
 } from "framer-motion";
 import { strike } from "@/components/forge/Sparks";
-import { ForgeBackdrop } from "@/components/forge/ForgeBackdrop";
-
-/** Real work shown around the anvil at each stage. Built from the content files. */
-export type ProcessProof = {
-  ideas: string[];
-  fuel: string[];
-  strikes: { mark: string; org: string }[];
-  instincts: string[];
-  shipped: { title: string; meta: string; summary: string; hallmark?: string; href: string; external: boolean }[];
-};
 
 const STAGES = [
-  {
-    word: "Idea",
-    line: "Every build starts as a sketch. Cheap to draw, easy to admire.",
-    proof: "On the board: builds that started here",
-  },
-  {
-    word: "Heat",
-    line: "Then it meets reality — real users, real data, real limits.",
-    proof: "In the fire: the tools I reach for most",
-  },
-  {
-    word: "Strike",
-    line: "Something breaks. Fix it. Strike again. That's where the learning is.",
-    proof: "Struck against the clock: hackathon finishes",
-  },
-  {
-    word: "Quench",
-    line: "Whatever survives hardens into instinct. It stays with you.",
-    proof: "What hardened: how I work now",
-  },
-  {
-    word: "Ship",
-    line: "Then it leaves the workshop. Nothing is finished until it's out.",
-    proof: "Out of the workshop: open one",
-  },
+  { word: "Idea", line: "Every build starts as a sketch. Cheap to draw, easy to admire." },
+  { word: "Heat", line: "Then it meets reality — real users, real data, real limits." },
+  { word: "Strike", line: "Something breaks. Fix it. Strike again. That's where the learning is." },
+  { word: "Quench", line: "Whatever survives hardens into instinct. It stays with you." },
+  { word: "Ship", line: "Then it leaves the workshop. Nothing is finished until it's out." },
 ] as const;
 
 // Scroll positions (0–1 across the scene) where the hammer lands.
@@ -61,63 +29,17 @@ const SX = [1, 1.18, 1.32, 1.45];
 const HIT_ANGLE = [0, -1.7, -3];
 const RAISED = 30;
 
-// Where the ideas sit around the bench while it's still a sketch:
-// [x, y, size, anchor, room]. `room` is the free width there, in viewBox units;
-// the longest names go to the roomiest spots and shrink if they still don't fit.
-// All of it keeps clear of the bar, the anvil and the raised hammer.
-type Spot = [number, number, number, "start" | "middle" | "end", number];
-const IDEA_SPOTS: Spot[] = [
-  [24, 50, 26, "start", 340],
-  [776, 40, 22, "end", 320],
-  [776, 112, 26, "end", 300],
-  [24, 118, 20, "start", 290],
-  [24, 186, 22, "start", 270],
-  [50, 466, 18, "start", 300],
-  [770, 464, 16, "end", 300],
-  [24, 252, 16, "start", 250],
-  [776, 180, 18, "end", 220],
-  [776, 250, 20, "end", 210],
-  [400, 84, 16, "middle", 190],
-];
-const CHAR_W = 0.56; // rough glyph width per unit of font size
-
-/** Pairs the longest names with the roomiest spots. */
-function placeIdeas(ideas: string[]) {
-  const byLength = [...ideas].sort((a, b) => b.length - a.length).slice(0, IDEA_SPOTS.length);
-  return byLength.map((t, i) => {
-    const [x, y, size, anchor, room] = IDEA_SPOTS[i];
-    return { t, x, y, anchor, size: Math.min(size, room / (t.length * CHAR_W)) };
-  });
-}
-// Tools rise like embers on both flanks of the fire: [x, y, anchor].
-const FUEL_SPOTS: [number, number, "start" | "end"][] = [
-  [40, 120, "start"],
-  [760, 150, "end"],
-  [90, 200, "start"],
-  [720, 236, "end"],
-  [30, 290, "start"],
-  [770, 320, "end"],
-  [110, 370, "start"],
-  [690, 400, "end"],
-];
-// One hallmark per hammer blow: [x, y, tilt].
-const STAMP_SPOTS: [number, number, number][] = [
-  [118, 96, -7],
-  [140, 196, 5],
-  [672, 372, -4],
-];
-
 // Geometry of the scene, in viewBox units.
 const BAR = { cx: 410, base: 280, w: 200, h: 46 };
 const PIVOT = { x: 720, y: 210 };
 
-export function ProcessScene({ proof }: { proof: ProcessProof }) {
+export function ProcessScene() {
   const reduce = useReducedMotion();
-  if (reduce) return <StaticProcess proof={proof} />;
-  return <LiveProcess proof={proof} />;
+  if (reduce) return <StaticProcess />;
+  return <LiveProcess />;
 }
 
-function LiveProcess({ proof }: { proof: ProcessProof }) {
+function LiveProcess() {
   const uid = useId().replace(/:/g, "");
   const sectionRef = useRef<HTMLElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
@@ -128,15 +50,6 @@ function LiveProcess({ proof }: { proof: ProcessProof }) {
   const lastP = useRef(0);
   const [stage, setStage] = useState(0);
   const [hits, setHits] = useState(0);
-
-  // On the last stage, the finished window shows each shipped build in turn.
-  const [shipIdx, setShipIdx] = useState(0);
-  useEffect(() => {
-    if (stage !== 4 || proof.shipped.length < 2) return;
-    const id = window.setInterval(() => setShipIdx((i) => (i + 1) % proof.shipped.length), 3200);
-    return () => window.clearInterval(id);
-  }, [stage, proof.shipped.length]);
-  const shipped = proof.shipped.length ? proof.shipped[shipIdx % proof.shipped.length] : null;
 
   const { scrollYProgress } = useScroll({ target: sectionRef, offset: ["start start", "end end"] });
   // A light spring takes the jitter out of wheel scrolling without feeling laggy.
@@ -153,22 +66,11 @@ function LiveProcess({ proof }: { proof: ProcessProof }) {
   const steamY = useTransform(p, [0.62, 0.86], [10, -60]);
   const anvil = useTransform(p, [0.8, 0.9], [1, 0.12]);
   const frame = useTransform(p, [0.84, 0.95], [0, 1]);
+  const ui = useTransform(p, [0.9, 0.97], [0, 1]);
   const mark = useTransform(p, [0.93, 0.97], [0, 1]);
   const markScale = useTransform(p, [0.93, 0.97], [1.8, 1]);
   const dims = useTransform(p, [0, 0.16, 0.24], [1, 1, 0]);
   const sceneGlow = useTransform(p, [0.15, 0.35, 0.62, 0.75], [0, 1, 0.8, 0]);
-
-  // --- The work around the anvil, one set per stage ---------------------------
-  const ideasIn = useTransform(p, [0.01, 0.07, 0.16, 0.22], [0, 1, 1, 0]);
-  const ideasDrift = useTransform(p, [0, 0.22], [8, -10]);
-  const fuelIn = useTransform(p, [0.22, 0.28, 0.38, 0.42], [0, 1, 1, 0]);
-  const fuelRise = useTransform(p, [0.2, 0.42], [50, -40]);
-  const strikesOut = useTransform(p, [0.6, 0.64], [1, 0]);
-  const instinctsIn = useTransform(p, [0.64, 0.7, 0.78, 0.82], [0, 1, 1, 0]);
-  const instinctsY = useTransform(p, [0.62, 0.82], [14, -6]);
-  const card = useTransform(p, [0.9, 0.95], [0, 1]);
-  const barOut = useTransform(p, [0.86, 0.92], [1, 0]);
-  const embers = useTransform(p, [0.16, 0.3, 0.62, 0.7], [0, 1, 1, 0]);
 
   // --- Readouts -----------------------------------------------------------
   const temp = useTransform(
@@ -251,10 +153,6 @@ function LiveProcess({ proof }: { proof: ProcessProof }) {
               "radial-gradient(55% 55% at 62% 62%, rgba(244,87,13,0.2) 0%, rgba(154,50,8,0.08) 45%, transparent 75%)",
           }}
         />
-        {/* Embers off the work while it's hot. */}
-        <m.div aria-hidden className="pointer-events-none absolute inset-0" style={{ opacity: embers }}>
-          <ForgeBackdrop density={0.8} intensity={0.9} source={{ x: 0.62, y: 0.7 }} spread={0.5} scatter={0.3} lift={1.4} />
-        </m.div>
         <m.div
           aria-hidden
           className="blueprint pointer-events-none absolute inset-0"
@@ -295,7 +193,7 @@ function LiveProcess({ proof }: { proof: ProcessProof }) {
               ))}
             </ol>
 
-            <div className="relative h-[11rem] sm:h-[12.5rem] lg:h-[17.5rem]" aria-live="polite">
+            <div className="relative h-[8.5rem] sm:h-[10rem] lg:h-[15rem]" aria-live="polite">
               {STAGES.map((s, i) => (
                 <m.div
                   key={s.word}
@@ -318,10 +216,6 @@ function LiveProcess({ proof }: { proof: ProcessProof }) {
                   </p>
                   <p className="mt-3 max-w-[36ch] text-[0.95rem] leading-relaxed text-cream-dim lg:mt-5 lg:text-[1.05rem]">
                     {s.line}
-                  </p>
-                  <p className="index-label mt-4 flex items-center gap-2.5 text-ember-400">
-                    <span aria-hidden className="h-px w-5 bg-ember-500/70" />
-                    {s.proof}
                   </p>
                 </m.div>
               ))}
@@ -346,8 +240,7 @@ function LiveProcess({ proof }: { proof: ProcessProof }) {
               viewBox="0 0 800 480"
               className="absolute left-[-30%] top-0 h-full w-[160%] sm:left-0 sm:w-full lg:relative lg:h-auto"
               preserveAspectRatio="xMidYMid meet"
-              role="group"
-              aria-label="The process, shown with real builds"
+              aria-hidden
             >
               <defs>
                 <linearGradient id={`${uid}-hot`} x1="0" y1="0" x2="0" y2="1">
@@ -399,56 +292,12 @@ function LiveProcess({ proof }: { proof: ProcessProof }) {
               />
 
               {/* Dimension lines for the sketch */}
-              <m.g aria-hidden style={{ opacity: dims }} stroke="#f4570d" strokeOpacity="0.55" fill="none" strokeWidth="1">
+              <m.g style={{ opacity: dims }} stroke="#f4570d" strokeOpacity="0.55" fill="none" strokeWidth="1">
                 <path d="M310 216 H510 M310 210 V222 M510 210 V222" />
                 <path d="M528 234 V280 M522 234 H534 M522 280 H534" />
                 <text x="410" y="204" fill="#ff8a4c" stroke="none" fontSize="11" textAnchor="middle" fontFamily="monospace" letterSpacing="1.5">
                   200 × 46 · RAW STOCK
                 </text>
-              </m.g>
-
-              {/* 01 Idea: builds that started as sketches, pencilled around the bench */}
-              <m.g
-                style={{ opacity: ideasIn, y: ideasDrift }}
-                className="proof-type"
-                fill="none"
-                stroke="#f3efe8"
-                strokeOpacity="0.42"
-                strokeWidth="0.8"
-              >
-                {placeIdeas(proof.ideas).map(({ t, x, y, size, anchor }) => (
-                  <text key={t} x={x} y={y} fontSize={size} textAnchor={anchor}>
-                    {t}
-                  </text>
-                ))}
-              </m.g>
-
-              {/* 02 Heat: tools rising off the fire */}
-              <m.g style={{ opacity: fuelIn, y: fuelRise }} className="proof-mono" fill="#ff8a4c">
-                {proof.fuel.slice(0, FUEL_SPOTS.length).map((t, i) => {
-                  const [x, y, anchor] = FUEL_SPOTS[i];
-                  return (
-                    <text key={t} x={x} y={y} fontSize={i < 3 ? 15 : 12} textAnchor={anchor} fillOpacity={i < 3 ? 0.95 : 0.65}>
-                      {t}
-                    </text>
-                  );
-                })}
-              </m.g>
-
-              {/* 03 Strike: each blow stamps a hackathon finish */}
-              <m.g style={{ opacity: strikesOut }}>
-                {proof.strikes.slice(0, IMPACTS.length).map((st, i) => (
-                  <Stamp key={st.org} p={p} at={IMPACTS[i]} spot={STAMP_SPOTS[i]} mark={st.mark} org={st.org} />
-                ))}
-              </m.g>
-
-              {/* 04 Quench: what hardened, engraved in steel through the steam */}
-              <m.g style={{ opacity: instinctsIn, y: instinctsY }} className="proof-type" fill={`url(#${uid}-steel)`}>
-                {proof.instincts.slice(0, 3).map((t, i) => (
-                  <text key={t} x={i === 1 ? 776 : 24} y={[90, 150, 380][i]} fontSize={24} textAnchor={i === 1 ? "end" : "start"}>
-                    {t}
-                  </text>
-                ))}
               </m.g>
 
               {/* Ship: the finished piece, framed as the product it became */}
@@ -473,7 +322,6 @@ function LiveProcess({ proof }: { proof: ProcessProof }) {
                 <rect x="290" y="72" width="240" height="12" rx="6" fill="#1a1916" />
               </m.g>
               {/* The workpiece */}
-              <m.g style={{ opacity: barOut }}>
               <g ref={barRef}>
                 <m.g style={{ opacity: glow }}>
                   <rect
@@ -527,7 +375,6 @@ function LiveProcess({ proof }: { proof: ProcessProof }) {
                   style={{ opacity: sketch }}
                 />
               </g>
-              </m.g>
 
               {/* Impact flash */}
               <circle ref={flashRef} cx={BAR.cx} cy={BAR.base - BAR.h} r="10" fill="none" stroke="#fff6ec" strokeWidth="2" opacity="0" />
@@ -554,52 +401,19 @@ function LiveProcess({ proof }: { proof: ProcessProof }) {
                 </g>
               </m.g>
 
-              {/* The real thing, in the window: each shipped build in turn. */}
-              {shipped ? (
-                <m.foreignObject x="216" y="100" width="388" height="200" style={{ opacity: card }}>
-                  <AnimatePresence mode="wait" initial={false}>
-                    <m.a
-                      key={shipped.title}
-                      href={shipped.href}
-                      target={shipped.external ? "_blank" : undefined}
-                      rel={shipped.external ? "noopener noreferrer" : undefined}
-                      tabIndex={stage === 4 ? 0 : -1}
-                      className="group/ship flex h-full flex-col px-4 pt-3 text-left"
-                      style={{ pointerEvents: stage === 4 ? "auto" : "none" }}
-                      initial={{ opacity: 0, y: 8 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, y: -8 }}
-                      transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-                    >
-                      <span className="flex items-center justify-between gap-3">
-                        <span className="font-mono text-[9px] uppercase tracking-[0.14em] text-cream-faint">{shipped.meta}</span>
-                        {shipped.hallmark ? (
-                          <span className="rounded-full bg-ember-500/15 px-2 py-0.5 font-mono text-[8.5px] uppercase tracking-[0.12em] text-ember-300">
-                            {shipped.hallmark}
-                          </span>
-                        ) : null}
-                      </span>
-                      <span className="font-stamp mt-2 text-[34px] leading-none text-cream transition-colors group-hover/ship:text-white-hot">
-                        {shipped.title}
-                      </span>
-                      <span className="mt-3 line-clamp-3 text-[12.5px] leading-snug text-cream-dim">{shipped.summary}</span>
-                      <span className="mt-auto flex items-center gap-1.5 pb-4 font-mono text-[9.5px] uppercase tracking-[0.14em] text-ember-400">
-                        {shipped.external ? "Source" : "Read the build"}
-                        <span
-                          aria-hidden
-                          className="transition-transform group-hover/ship:-translate-y-0.5 group-hover/ship:translate-x-0.5"
-                        >
-                          ↗
-                        </span>
-                      </span>
-                    </m.a>
-                  </AnimatePresence>
-                </m.foreignObject>
-              ) : null}
-              <m.g aria-hidden style={{ opacity: mark, scale: markScale }}>
-                <circle cx="620" cy="312" r="24" fill="#0e0d0c" stroke="#f4570d" strokeWidth="1.5" />
-                <circle cx="620" cy="312" r="19" fill="none" stroke="#f4570d" strokeWidth="0.75" strokeDasharray="2 2" />
-                <text x="620" y="317" textAnchor="middle" fill="#ff8a4c" fontSize="14" fontWeight="700" fontFamily="monospace">
+              <m.g style={{ opacity: ui }}>
+                <rect x="265" y="114" width="150" height="10" rx="3" fill="#f3efe8" opacity="0.8" />
+                <rect x="265" y="132" width="96" height="7" rx="3" fill="#837e74" />
+                <rect x="265" y="208" width="200" height="6" rx="3" fill="#4a463f" />
+                <rect x="265" y="220" width="160" height="6" rx="3" fill="#4a463f" />
+                <rect x="265" y="244" width="90" height="46" rx="5" fill="#1a1916" stroke="#34312c" />
+                <rect x="365" y="244" width="90" height="46" rx="5" fill="#1a1916" stroke="#34312c" />
+                <rect x="465" y="244" width="90" height="22" rx="11" fill="#f4570d" />
+              </m.g>
+              <m.g style={{ opacity: mark, scale: markScale }}>
+                <circle cx="572" cy="122" r="24" fill="none" stroke="#f4570d" strokeWidth="1.5" />
+                <circle cx="572" cy="122" r="19" fill="none" stroke="#f4570d" strokeWidth="0.75" strokeDasharray="2 2" />
+                <text x="572" y="127" textAnchor="middle" fill="#ff8a4c" fontSize="14" fontWeight="700" fontFamily="monospace">
                   AB
                 </text>
               </m.g>
@@ -627,62 +441,11 @@ function Readout({ label, children }: { label: string; children: React.ReactNode
   );
 }
 
-/** A hallmark struck into the scene the moment a hammer blow lands. */
-function Stamp({
-  p,
-  at,
-  spot,
-  mark,
-  org,
-}: {
-  p: MotionValue<number>;
-  at: number;
-  spot: [number, number, number];
-  mark: string;
-  org: string;
-}) {
-  const [x, y, tilt] = spot;
-  const opacity = useTransform(p, [at - 0.002, at + 0.006], [0, 1]);
-  const scale = useTransform(p, [at - 0.002, at + 0.012], [1.7, 1]);
-  return (
-    <m.g style={{ opacity, scale }}>
-      <g transform={`rotate(${tilt} ${x} ${y})`}>
-        <rect x={x - 74} y={y - 30} width="148" height="60" rx="4" fill="#0e0d0c" fillOpacity="0.7" stroke="#f4570d" strokeWidth="1.5" />
-        <rect
-          x={x - 69}
-          y={y - 25}
-          width="138"
-          height="50"
-          rx="2"
-          fill="none"
-          stroke="#f4570d"
-          strokeOpacity="0.5"
-          strokeWidth="0.75"
-          strokeDasharray="2 2"
-        />
-        <text x={x} y={y + 4} textAnchor="middle" className="proof-type" fontSize="22" fill="#ff8a4c">
-          {mark}
-        </text>
-        <text x={x} y={y + 18} textAnchor="middle" className="proof-mono" fontSize="8" fill="#f3efe8" fillOpacity="0.75">
-          {org.toUpperCase()}
-        </text>
-      </g>
-    </m.g>
-  );
-}
-
 const easeIn = (t: number) => t * t * t;
 const easeOut = (t: number) => 1 - (1 - t) * (1 - t);
 
 /** Reduced motion: the same five stages, laid out flat. */
-function StaticProcess({ proof }: { proof: ProcessProof }) {
-  const lists = [
-    proof.ideas,
-    proof.fuel,
-    proof.strikes.map((s) => `${s.mark} · ${s.org}`),
-    proof.instincts,
-    proof.shipped.map((s) => s.title),
-  ];
+function StaticProcess() {
   return (
     <section data-stage="Process" className="section-y">
       <div className="rail">
@@ -693,8 +456,6 @@ function StaticProcess({ proof }: { proof: ProcessProof }) {
               <p className="micro-label text-cream-faint">{String(i + 1).padStart(2, "0")}</p>
               <p className="font-stamp mt-2 text-stamp-md text-cream">{s.word}</p>
               <p className="mt-3 text-[0.9rem] leading-relaxed text-cream-dim">{s.line}</p>
-              <p className="index-label mt-4 text-ember-400">{s.proof}</p>
-              <p className="mt-2 text-[0.85rem] leading-relaxed text-cream-faint">{lists[i].join(" · ")}</p>
             </li>
           ))}
         </ol>

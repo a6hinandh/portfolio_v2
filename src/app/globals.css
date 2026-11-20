@@ -333,18 +333,6 @@ body {
   user-select: none;
 }
 
-/* Type for the real work shown around the anvil in the process scene. */
-.proof-type {
-  font-family: var(--font-display);
-  font-weight: 600;
-  letter-spacing: -0.03em;
-}
-.proof-mono {
-  font-family: var(--font-mono);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
 /* Text that turns over on hover: characters roll up one after another. */
 .roll-char > span {
   transition: transform 520ms var(--ease-premium);
