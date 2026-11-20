@@ -4,6 +4,7 @@ import { useId, useRef, useState } from "react";
 import {
   animate,
   m,
+  useMotionValue,
   useMotionValueEvent,
   useReducedMotion,
   useScroll,
@@ -28,6 +29,11 @@ const SX = [1, 1.18, 1.32, 1.45];
 // Hammer angle at each impact: lower each time, because the bar is thinner.
 const HIT_ANGLE = [0, -1.7, -3];
 const RAISED = 30;
+// A blow, in seconds. Wind up, drop, ring off the metal, come back to rest.
+const WINDUP = 0.26;
+const DROP = 0.11;
+const REBOUND = 0.16;
+const SETTLE = 0.42;
 
 // Geometry of the scene, in viewBox units.
 const BAR = { cx: 410, base: 280, w: 200, h: 46 };
@@ -81,6 +87,28 @@ function LiveProcess() {
   const tempText = useTransform(temp, (t) => `${Math.round(t).toString().padStart(4, "0")}°C`);
   const progressBar = useTransform(p, [0, 1], [0, 1]);
 
+  // --- Motion values the SVG reads (set as attributes, around exact pivots) ---
+  const angle = useMotionValue(RAISED);
+  const sx = useMotionValue(SX[0]);
+  const sy = useMotionValue(SY[0]);
+  const shown = useRef(0); // blows the bar currently shows
+  const busy = useRef<Promise<void>>(Promise.resolve());
+
+  const drawBar = () => {
+    const v = p.get();
+    const lift = v < 0.8 ? 0 : -Math.min(1, (v - 0.8) / 0.1) * 110;
+    barRef.current?.setAttribute(
+      "transform",
+      `translate(${BAR.cx} ${BAR.base + lift}) scale(${sx.get()} ${sy.get()}) translate(${-BAR.cx} ${-BAR.base})`,
+    );
+  };
+  useMotionValueEvent(sx, "change", drawBar);
+  useMotionValueEvent(sy, "change", drawBar);
+  useMotionValueEvent(angle, "change", (a) =>
+    hammerRef.current?.setAttribute("transform", `rotate(${a} ${PIVOT.x} ${PIVOT.y})`),
+  );
+
+  /** The moment of contact: sparks, a flash, the bench jolts, the metal gives. */
   function impact(i: number) {
     const svg = svgRef.current;
     if (svg) {
@@ -93,43 +121,78 @@ function LiveProcess() {
       strike({ x: r.left + (BAR.cx + 60) * scale, y: r.top + topY * scale, count: 10, power: 0.9, angle: -Math.PI * 0.2 });
     }
     if (flashRef.current) {
-      flashRef.current.setAttribute("cy", String(BAR.base - BAR.h * SY[i]));
+      flashRef.current.setAttribute("cy", String(BAR.base - BAR.h * SY[i + 1]));
       animate(flashRef.current, { opacity: [0.9, 0], r: [10, 120] }, { duration: 0.5, ease: "easeOut" });
     }
     if (stageRef.current) {
-      animate(stageRef.current, { x: [0, -5, 4, -2, 0], y: [0, 3, -2, 1, 0] }, { duration: 0.28 });
+      // A short, damped jolt: hard first, then it dies away.
+      animate(stageRef.current, { x: [0, -6, 4, -2, 1, 0], y: [0, 4, -2, 1, 0, 0] }, { duration: 0.34, ease: "easeOut" });
     }
+    // The bar takes the blow: squashed past its new shape, then springs into it.
+    const tx = SX[i + 1];
+    const ty = SY[i + 1];
+    animate(sx, [sx.get(), tx * 1.07, tx * 0.985, tx], { duration: 0.45, times: [0, 0.18, 0.55, 1], ease: "easeOut" });
+    animate(sy, [sy.get(), ty * 0.82, ty * 1.04, ty], { duration: 0.45, times: [0, 0.18, 0.55, 1], ease: "easeOut" });
   }
 
-  // --- Transforms the SVG needs about a precise pivot ---------------------
-  useMotionValueEvent(p, "change", (v) => {
-    // Bar: squash at each impact, then lift off the anvil at the end.
-    const n = IMPACTS.filter((t) => v >= t).length;
-    const sy = SY[n];
-    const sx = SX[n];
-    const lift = v < 0.8 ? 0 : -Math.min(1, (v - 0.8) / 0.1) * 110;
-    barRef.current?.setAttribute(
-      "transform",
-      `translate(${BAR.cx} ${BAR.base + lift}) scale(${sx} ${sy}) translate(${-BAR.cx} ${-BAR.base})`,
+  /** One full swing. Blows queue, so scrolling fast still lands every one in order. */
+  function blow(i: number) {
+    busy.current = busy.current.then(
+      () =>
+        new Promise<void>((done) => {
+          // Flicked past the whole strike stage? Don't keep swinging a hammer
+          // that has already faded out: the metal just takes its shape.
+          if (p.get() > IMPACTS[IMPACTS.length - 1] + 0.035) {
+            shown.current = i + 1;
+            animate(sx, SX[i + 1], { type: "spring", stiffness: 160, damping: 22 });
+            animate(sy, SY[i + 1], { type: "spring", stiffness: 160, damping: 22 });
+            done();
+            return;
+          }
+          const from = angle.get();
+          const total = WINDUP + DROP + REBOUND + SETTLE;
+          const at = (t: number) => t / total;
+          animate(angle, [from, RAISED + 8, HIT_ANGLE[i], HIT_ANGLE[i] + 7, RAISED], {
+            duration: total,
+            times: [0, at(WINDUP), at(WINDUP + DROP), at(WINDUP + DROP + REBOUND), 1],
+            // Slow lift, a fast drop that accelerates into the metal, a quick
+            // bounce off it, and an easy return.
+            ease: [
+              [0.3, 0, 0.3, 1],
+              [0.55, 0, 1, 0.45],
+              [0, 0.6, 0.4, 1],
+              [0.4, 0, 0.2, 1],
+            ],
+          });
+          window.setTimeout(() => {
+            impact(i);
+            shown.current = i + 1;
+          }, (WINDUP + DROP) * 1000);
+          window.setTimeout(done, (WINDUP + DROP + REBOUND) * 1000);
+        }),
     );
+  }
 
-    // Hammer: raised, then a fast drop onto each impact and a slower recovery.
-    let angle = RAISED;
-    IMPACTS.forEach((t, i) => {
-      const down = 0.018; // scroll distance of the drop
-      const up = 0.03; // and of the recovery
-      if (v > t - down && v <= t) angle = RAISED + (HIT_ANGLE[i] - RAISED) * easeIn((v - (t - down)) / down);
-      else if (v > t && v < t + up) angle = HIT_ANGLE[i] + (RAISED - HIT_ANGLE[i]) * easeOut((v - t) / up);
+  /** Scrolling back up past a blow: the bar eases back to its earlier shape. */
+  function unblow(n: number) {
+    busy.current = busy.current.then(() => {
+      shown.current = n;
+      animate(sx, SX[n], { type: "spring", stiffness: 160, damping: 22 });
+      animate(sy, SY[n], { type: "spring", stiffness: 160, damping: 22 });
     });
-    hammerRef.current?.setAttribute("transform", `rotate(${angle} ${PIVOT.x} ${PIVOT.y})`);
+  }
 
-    // Impacts fire whichever way you scroll through them.
+  useMotionValueEvent(p, "change", (v) => {
+    drawBar(); // the lift at the end follows scroll directly
+
     const prev = lastP.current;
     IMPACTS.forEach((t, i) => {
-      if ((prev < t && v >= t) || (prev > t && v <= t)) impact(i);
+      if (prev < t && v >= t) blow(i);
+      else if (prev > t && v <= t) unblow(i);
     });
     lastP.current = v;
 
+    const n = IMPACTS.filter((t) => v >= t).length;
     const s = Math.min(STAGES.length - 1, Math.floor(v * STAGES.length));
     setStage((cur) => (cur === s ? cur : s));
     setHits((cur) => (cur === n ? cur : n));
@@ -441,8 +504,6 @@ function Readout({ label, children }: { label: string; children: React.ReactNode
   );
 }
 
-const easeIn = (t: number) => t * t * t;
-const easeOut = (t: number) => 1 - (1 - t) * (1 - t);
 
 /** Reduced motion: the same five stages, laid out flat. */
 function StaticProcess() {
