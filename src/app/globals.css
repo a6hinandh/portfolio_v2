@@ -324,50 +324,6 @@ body {
   }
 }
 
-/* The hero name: a wave runs through the letters. As it passes, each one lifts
-   a touch and goes back to a glowing edge, as if pulled back into the fire,
-   then sets again. The edge is a silhouette (stacked shadows behind a dark
-   fill), not a text stroke: strokes trace the font's overlapping contours and
-   draw stray lines through letters like A. */
-@keyframes glyph-lift {
-  0%,
-  30%,
-  100% {
-    transform: translateY(0);
-  }
-  12% {
-    transform: translateY(-0.025em);
-  }
-}
-
-@keyframes glyph-edge {
-  0%,
-  30%,
-  100% {
-    opacity: 0;
-  }
-  10%,
-  15% {
-    opacity: 1;
-  }
-}
-
-.wave-glyph {
-  animation: glyph-lift var(--wave-cycle, 5.5s) cubic-bezier(0.45, 0, 0.25, 1) infinite both;
-  animation-delay: calc(var(--wave-start, 2s) + var(--i) * 0.11s);
-}
-.wave-glyph .glyph-edge {
-  color: var(--color-ink-950);
-  --e: 0.014em;
-  --c: var(--color-ember-400);
-  filter: drop-shadow(var(--e) 0 0 var(--c)) drop-shadow(calc(var(--e) * -1) 0 0 var(--c))
-    drop-shadow(0 var(--e) 0 var(--c)) drop-shadow(0 calc(var(--e) * -1) 0 var(--c))
-    drop-shadow(0 0 0.05em rgba(244, 87, 13, 0.45));
-  will-change: opacity;
-  animation: glyph-edge var(--wave-cycle, 5.5s) cubic-bezier(0.45, 0, 0.25, 1) infinite both;
-  animation-delay: calc(var(--wave-start, 2s) + var(--i) * 0.11s);
-}
-
 /* Text that turns over on hover: characters roll up one after another. */
 .roll-char > span {
   transition: transform 520ms var(--ease-premium);
@@ -584,8 +540,6 @@ body {
     animation-iteration-count: 1 !important;
     transition-duration: 0.08s !important;
   }
-  .wave-glyph,
-  .wave-glyph .glyph-edge,
   .flame-breathe,
   .flame-flicker,
   .heat-char,

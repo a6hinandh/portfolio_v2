@@ -8,7 +8,7 @@ import { HeatName } from "@/components/home/HeatName";
 import { EASE } from "@/components/motion";
 import type { Profile } from "@/lib/content";
 
-const FADE = "linear-gradient(to bottom, #000 0%, #000 62%, transparent 100%)";
+const FADE = "linear-gradient(to bottom, #000 0%, #000 70%, transparent 100%)";
 const AFTER = 1.15; // when the supporting content follows the name in
 
 export function Hero({ site }: { site: Pick<Profile, "name" | "fullName" | "shortRole" | "location"> }) {
@@ -58,7 +58,7 @@ export function Hero({ site }: { site: Pick<Profile, "name" | "fullName" | "shor
             }}
           />
         </m.div>
-        <ForgeBackdrop density={1.15} intensity={1} source={{ x: 0.5, y: 0.86 }} />
+        <ForgeBackdrop density={1.3} intensity={1} source={{ x: 0.5, y: 0.9 }} spread={0.9} scatter={0.45} lift={1.6} />
       </div>
 
       <div className="rail flex flex-1 flex-col pb-6 pt-20 md:pb-8 md:pt-24">

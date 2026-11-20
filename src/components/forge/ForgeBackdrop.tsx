@@ -23,6 +23,13 @@ type Options = {
   density?: number;
   /** Where the heat source sits, as a fraction of the canvas. */
   source?: { x: number; y: number };
+  /** Width of the band embers rise from, as a fraction of the canvas. */
+  spread?: number;
+  /** Share of embers that drift in mid-air instead of starting at the source,
+   *  so the heat fills the room rather than pooling at the bottom. 0 to 1. */
+  scatter?: number;
+  /** Rise speed multiplier. */
+  lift?: number;
   /** Overall opacity of the whole field. */
   intensity?: number;
 };
@@ -39,16 +46,19 @@ export function ForgeBackdrop({
   density = 1,
   source = { x: 0.5, y: 1 },
   intensity = 1,
+  spread = 0.55,
+  scatter = 0,
+  lift = 1,
 }: Options & { className?: string }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const reduce = useReducedMotion();
 
   // Read tuning through a ref so changing props never restarts the simulation.
   // Written in an effect, not during render — refs are not render-safe state.
-  const opts = useRef({ density, source, intensity });
+  const opts = useRef({ density, source, intensity, spread, scatter, lift });
   useEffect(() => {
-    opts.current = { density, source, intensity };
-  }, [density, source, intensity]);
+    opts.current = { density, source, intensity, spread, scatter, lift };
+  }, [density, source, intensity, spread, scatter, lift]);
 
   useEffect(() => {
     if (reduce) return;
@@ -82,18 +92,19 @@ export function ForgeBackdrop({
     let pointerY = -9999;
 
     const spawn = (seeded: boolean): Ember => {
-      const { source: src } = opts.current;
-      // Embers originate along a wide band at the heat source, not a point.
-      const spread = width * 0.55;
-      const ox = width * src.x + (Math.random() - 0.5) * spread;
-      const oy = height * src.y + Math.random() * 40;
+      const { source: src, spread, scatter, lift } = opts.current;
+      // Most embers come off a wide band at the heat source; some are already
+      // drifting somewhere in the room.
+      const adrift = Math.random() < scatter;
+      const ox = adrift ? Math.random() * width : width * src.x + (Math.random() - 0.5) * width * spread;
+      const oy = adrift ? height * (0.08 + Math.random() * 0.85) : height * src.y + Math.random() * 40;
       const maxLife = 5 + Math.random() * 7;
       const hot = Math.random() < 0.22;
       return {
         x: seeded ? Math.random() * width : ox,
         y: seeded ? Math.random() * height : oy,
         r: hot ? 1.1 + Math.random() * 1.5 : 0.4 + Math.random() * 1.1,
-        vy: 10 + Math.random() * 26,
+        vy: (10 + Math.random() * 26) * lift,
         vx: (Math.random() - 0.5) * 6,
         sway: 8 + Math.random() * 20,
         swaySpeed: 0.4 + Math.random() * 1.1,
