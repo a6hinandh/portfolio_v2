@@ -12,12 +12,12 @@ export function ToolWall({ groups }: { groups: SkillGroup[] }) {
   const max = Math.max(...groups.flatMap((g) => g.skills.map((s) => s.builds)));
 
   return (
-    <div className="columns-1 gap-4 sm:columns-2 lg:columns-3 xl:columns-4 [&>*]:mb-4">
+    <div className="columns-1 gap-12 sm:columns-2 lg:columns-3 xl:columns-4 [&>*]:mb-12">
       {groups.map((g, gi) => (
         <Reveal key={g.label} delay={(gi % 4) * 0.06} className="break-inside-avoid">
-          <section className="plate rounded-md p-5">
-            <header className="mb-4 flex items-center justify-between border-b border-ink-700 pb-3">
-              <h3 className="index-label text-cream">{g.label}</h3>
+          <section>
+            <header className="mb-4 flex items-baseline justify-between gap-3">
+              <h3 className="index-label text-ember-400">{g.label}</h3>
               <span className="micro-label text-cream-faint">{g.skills.length} tools</span>
             </header>
             <ul className="space-y-2.5">

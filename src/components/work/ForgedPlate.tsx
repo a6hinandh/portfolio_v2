@@ -69,12 +69,12 @@ export function ForgedPlate({ entry, wide = false }: { entry: ProjectCard; wide?
         if (e.pointerType === "mouse") strikeAt(ref.current?.querySelector("[data-anvil]") ?? null, { count: 8, power: 0.6 });
       }}
       data-hot={touch && centred ? "true" : undefined}
-      className="group/plate plate relative flex h-full flex-col overflow-hidden rounded-md transition-colors duration-500 hover:border-ember-700/70"
+      className="group/plate plate relative flex h-full flex-col overflow-hidden rounded-lg"
     >
       <m.span aria-hidden className="pointer-events-none absolute inset-0 z-10" style={{ background: light }} />
 
       {/* The face of the plate */}
-      <div className={`relative overflow-hidden border-b border-ink-700 bg-ink-950 ${wide ? "aspect-[16/9] md:aspect-[5/2]" : "aspect-[16/10]"}`}>
+      <div className={`relative overflow-hidden bg-ink-950 ${wide ? "aspect-[16/9] md:aspect-[5/2]" : "aspect-[16/10]"}`}>
         {entry.media.cover ? (
           <Image
             src={entry.media.cover}

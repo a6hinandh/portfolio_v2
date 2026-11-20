@@ -38,7 +38,7 @@ export default function WorkPage() {
         </div>
       </section>
 
-      <section className="section-y border-t border-ink-700 bg-ink-990">
+      <section className="section-y">
         <div className="rail">
           <SectionHead
             code="02 · The rack"

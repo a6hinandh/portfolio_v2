@@ -4,6 +4,8 @@ import type { ReactNode } from "react";
 import { m } from "framer-motion";
 import { EASE } from "@/components/motion";
 
+const FADE = "linear-gradient(to bottom, #000 45%, transparent)";
+
 /**
  * The top of every inner page. Same move as the home hero, at a smaller
  * scale: the title is drawn, heat pours through it, and it sets.
@@ -21,12 +23,20 @@ export function PageHero({
 }) {
   const word = title;
   return (
-    <header className="blueprint relative isolate overflow-hidden border-b border-ink-700">
+    <header className="relative isolate overflow-hidden">
+      {/* Background and heat dissolve toward the bottom, so the header flows
+          into the page instead of ending on a line. */}
       <div
         aria-hidden
-        className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-2/3"
-        style={{ background: "radial-gradient(50% 80% at 20% 110%, rgba(244,87,13,0.18), transparent 70%)" }}
-      />
+        className="pointer-events-none absolute inset-0 -z-10"
+        style={{ maskImage: FADE, WebkitMaskImage: FADE }}
+      >
+        <div className="blueprint absolute inset-0" />
+        <div
+          className="absolute inset-x-0 bottom-0 h-2/3"
+          style={{ background: "radial-gradient(50% 80% at 20% 85%, rgba(244,87,13,0.18), transparent 70%)" }}
+        />
+      </div>
       <div className="rail pb-14 pt-32 md:pb-20 md:pt-40">
         <m.p
           className="index-label mb-6 flex items-center gap-3 text-ember-500"

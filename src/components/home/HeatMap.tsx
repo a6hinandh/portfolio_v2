@@ -72,9 +72,9 @@ export function HeatMap({ data }: { data: Contributions }) {
 
   return (
     <div>
-      <dl className="mb-10 grid grid-cols-2 border-l border-t border-ink-700 md:grid-cols-4">
+      <dl className="mb-12 grid grid-cols-2 gap-x-8 gap-y-8 md:flex md:flex-wrap md:gap-x-16">
         {stats.map((st) => (
-          <div key={st.label} className="border-b border-r border-ink-700 px-4 py-4 md:px-6 md:py-5">
+          <div key={st.label}>
             <dt className="micro-label text-cream-faint">{st.label}</dt>
             <dd className="font-stamp mt-2 text-[2rem] leading-none text-cream md:text-[2.6rem]">
               {st.value}

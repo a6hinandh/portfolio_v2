@@ -115,7 +115,7 @@ export function SectionHeader({
 
 export function Tag({ children }: { children: ReactNode }) {
   return (
-    <span className="inline-block rounded-[2px] border border-ink-700 bg-ink-850/60 px-2 py-1 font-mono text-[0.6875rem] tracking-wide text-cream-dim transition-colors duration-300 group-hover/card:border-ink-600">
+    <span className="inline-block rounded-full bg-ink-850/70 px-2.5 py-1 font-mono text-[0.6875rem] tracking-wide text-cream-dim transition-colors duration-300 group-hover/card:text-cream">
       {children}
     </span>
   );
@@ -144,7 +144,7 @@ export function MetaGrid({
       {items.map((item, i) => (
         <m.div
           key={item.label}
-          className="border-t border-ink-700 pt-3"
+          
           initial={{ opacity: 0, y: 10 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
@@ -164,20 +164,16 @@ export function MetaGrid({
 
 export function StatBlock({ stats }: { stats: { value: string; label: string }[] }) {
   return (
-    <div className="grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-ink-700 bg-ink-700 md:grid-cols-4">
+    <div className="grid grid-cols-2 gap-x-8 gap-y-10 md:grid-cols-4">
       {stats.map((s, i) => (
         <m.div
           key={s.label}
-          className="group/stat relative overflow-hidden bg-ink-900 p-5 transition-colors duration-500 hover:bg-ink-850 md:p-6"
+          className="group/stat relative"
           initial={{ opacity: 0, y: 14 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.6, ease: EASE, delay: i * 0.08 }}
         >
-          <span
-            aria-hidden
-            className="seam-hot absolute inset-x-0 top-0 h-px opacity-0 transition-opacity duration-500 group-hover/stat:opacity-100"
-          />
           <p className="font-display text-display-md font-medium tabular-nums text-ember-400">
             <Counter value={s.value} />
           </p>

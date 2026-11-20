@@ -40,7 +40,7 @@ export function Armory({ entries }: { entries: ProjectCard[] }) {
         })}
       </div>
 
-      <ul className="border-t border-ink-700">
+      <ul>
         {shown.map((e, i) => {
           const isOpen = open === e.code;
           return (
@@ -49,7 +49,7 @@ export function Armory({ entries }: { entries: ProjectCard[] }) {
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.4, delay: Math.min(i * 0.035, 0.3), ease: [0.22, 1, 0.36, 1] }}
-              className="group/row relative border-b border-ink-700"
+              className="group/row relative overflow-hidden rounded-md"
             >
               {/* Heat that runs in from the left edge */}
               <span
@@ -103,7 +103,7 @@ export function Armory({ entries }: { entries: ProjectCard[] }) {
                       <p className="max-w-[68ch] leading-relaxed text-cream-dim">{e.summary}</p>
                       <ul className="mt-4 flex flex-wrap gap-1.5">
                         {e.stack.map((s) => (
-                          <li key={s} className="rounded-sm border border-ink-700 px-2 py-1 font-mono text-[0.72rem] text-cream-dim">
+                          <li key={s} className="rounded-full bg-ink-850/70 px-2.5 py-1 font-mono text-[0.72rem] text-cream-dim">
                             {s}
                           </li>
                         ))}

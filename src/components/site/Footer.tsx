@@ -124,7 +124,7 @@ export function Footer({ site }: { site: Pick<Profile, "name" | "email" | "locat
   };
 
   return (
-    <footer id="contact" data-stage="Furnace" className="no-print relative isolate mt-auto overflow-hidden border-t border-ink-700">
+    <footer id="contact" data-stage="Furnace" className="no-print relative isolate mt-auto overflow-hidden">
       {/* The furnace mouth */}
       <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 flex justify-center">
         <div ref={furnaceRef} className="h-[44rem] w-[min(100rem,190vw)] translate-y-[60%]">
@@ -269,7 +269,7 @@ export function Footer({ site }: { site: Pick<Profile, "name" | "email" | "locat
         {/* Where the idea lands */}
         <div ref={mouthRef} aria-hidden className="mx-auto mt-24 h-px w-2/3 max-w-xl md:mt-32" />
 
-        <div className="grid gap-6 border-t border-cream/15 pt-8 md:grid-cols-3">
+        <div className="grid gap-6 pt-8 md:grid-cols-3">
           <nav aria-label="Footer" className="flex flex-wrap gap-x-6 gap-y-1">
             {navLinks.map((l) => (
               <Link key={l.href} href={l.href} className="index-label tap u-draw text-cream-dim hover:text-cream">

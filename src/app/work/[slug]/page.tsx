@@ -138,7 +138,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
       {/* Cover, then the numbers ---------------------------------------- */}
       <div className="rail">
         {p.media.cover ? (
-          <MaskReveal className="relative aspect-[16/10] overflow-hidden rounded-md border border-ink-700 bg-ink-900">
+          <MaskReveal className="relative aspect-[16/10] overflow-hidden rounded-md bg-ink-900">
             <Image src={p.media.cover} alt={`${p.title} screenshot`} fill priority sizes="(min-width: 1344px) 84rem, 100vw" className="object-cover object-top" />
           </MaskReveal>
         ) : null}
@@ -170,13 +170,13 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
       {p.media.video || p.media.gallery.length ? (
         <div className="rail mt-16 space-y-4 md:mt-24">
           {p.media.video ? (
-            <MaskReveal className="overflow-hidden rounded-md border border-ink-700 bg-ink-900">
+            <MaskReveal className="overflow-hidden rounded-md bg-ink-900">
               <video src={p.media.video} controls playsInline preload="metadata" className="w-full" />
             </MaskReveal>
           ) : null}
           <div className="grid gap-4 md:grid-cols-2">
             {p.media.gallery.map((src, i) => (
-              <MaskReveal key={src} delay={(i % 2) * 0.08} className="relative aspect-[16/10] overflow-hidden rounded-md border border-ink-700 bg-ink-900">
+              <MaskReveal key={src} delay={(i % 2) * 0.08} className="relative aspect-[16/10] overflow-hidden rounded-md bg-ink-900">
                 <Image src={src} alt={`${p.title}, screen ${i + 2}`} fill sizes="(min-width: 768px) 42rem, 100vw" className="object-cover object-top" />
               </MaskReveal>
             ))}
@@ -190,7 +190,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
           <Seam />
           <Link
             href={`/work/${next.slug}`}
-            className="group/next mt-12 flex flex-col gap-3 rounded-md border border-ink-700 bg-ink-900 p-6 transition-colors hover:border-ember-700/70 md:p-10"
+            className="group/next mt-12 flex flex-col gap-3 rounded-md bg-ink-900 p-6 transition-colors hover:bg-ink-850 md:p-10"
           >
             <span className="index-label text-ember-500">Next build</span>
             <span className="font-stamp text-stamp-md text-cream transition-colors group-hover/next:text-white-hot">{next.title}</span>

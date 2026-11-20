@@ -153,7 +153,15 @@ function LiveProcess() {
               "radial-gradient(55% 55% at 62% 62%, rgba(244,87,13,0.2) 0%, rgba(154,50,8,0.08) 45%, transparent 75%)",
           }}
         />
-        <m.div aria-hidden className="blueprint pointer-events-none absolute inset-0" style={{ opacity: dims }} />
+        <m.div
+          aria-hidden
+          className="blueprint pointer-events-none absolute inset-0"
+          style={{
+            opacity: dims,
+            maskImage: "linear-gradient(to bottom, transparent, #000 35%)",
+            WebkitMaskImage: "linear-gradient(to bottom, transparent, #000 35%)",
+          }}
+        />
 
         <div className="rail relative grid flex-1 grid-rows-[auto_1fr] gap-4 pb-10 pt-24 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.4fr)] lg:grid-rows-1 lg:items-center lg:gap-12">
           {/* Words ----------------------------------------------------- */}
@@ -214,7 +222,7 @@ function LiveProcess() {
             </div>
 
             {/* Instruments */}
-            <dl className="mt-4 hidden max-w-sm grid-cols-3 border-l border-t border-ink-700 lg:grid">
+            <dl className="mt-6 hidden max-w-sm gap-10 lg:flex">
               <Readout label="Temp">
                 <m.span>{tempText}</m.span>
               </Readout>
@@ -426,7 +434,7 @@ function LiveProcess() {
 
 function Readout({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <div className="border-b border-r border-ink-700 px-3 py-2.5">
+    <div>
       <dt className="micro-label text-cream-faint">{label}</dt>
       <dd className="mt-1 font-mono text-[0.9rem] tabular-nums text-cream">{children}</dd>
     </div>
@@ -439,12 +447,12 @@ const easeOut = (t: number) => 1 - (1 - t) * (1 - t);
 /** Reduced motion: the same five stages, laid out flat. */
 function StaticProcess() {
   return (
-    <section data-stage="Process" className="section-y border-t border-ink-700">
+    <section data-stage="Process" className="section-y">
       <div className="rail">
         <p className="index-label mb-10 text-cream-faint">The process · how every build here was made</p>
-        <ol className="grid gap-px overflow-hidden rounded-sm border border-ink-700 bg-ink-700 md:grid-cols-5">
+        <ol className="grid gap-10 md:grid-cols-5">
           {STAGES.map((s, i) => (
-            <li key={s.word} className="bg-ink-950 p-6">
+            <li key={s.word}>
               <p className="micro-label text-cream-faint">{String(i + 1).padStart(2, "0")}</p>
               <p className="font-stamp mt-2 text-stamp-md text-cream">{s.word}</p>
               <p className="mt-3 text-[0.9rem] leading-relaxed text-cream-dim">{s.line}</p>
