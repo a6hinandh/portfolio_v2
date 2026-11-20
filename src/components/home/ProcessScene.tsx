@@ -31,10 +31,10 @@ const SX = [1, 1.18, 1.32, 1.45];
 const HIT_ANGLE = [0, -1.7, -3];
 const RAISED = 30;
 // A blow, in seconds. Wind up, drop, ring off the metal, come back to rest.
-const WINDUP = 0.26;
-const DROP = 0.11;
-const REBOUND = 0.16;
-const SETTLE = 0.42;
+const WINDUP = 0.2;
+const DROP = 0.09;
+const REBOUND = 0.13;
+const SETTLE = 0.34;
 // Where the scene holds while the blows land: hammer in view, bar at full heat.
 const HOLD_AT = 0.44;
 // Where it releases to afterwards: just past the last blow, still on Strike.
@@ -157,7 +157,7 @@ function LiveProcess() {
         impact(i);
         setHits(i + 1);
       }, (WINDUP + DROP) * 1000);
-      window.setTimeout(done, (WINDUP + DROP + REBOUND + 0.08) * 1000);
+      window.setTimeout(done, (WINDUP + DROP + REBOUND + 0.04) * 1000);
     });
   }
 
@@ -197,12 +197,27 @@ function LiveProcess() {
       document.documentElement.style.overflow = "hidden";
     }
     // Let the scene settle at the hold point before the first lift.
-    enqueue(() => new Promise((res) => window.setTimeout(res, 260)));
+    enqueue(() => new Promise((res) => window.setTimeout(res, 180)));
     IMPACTS.forEach((_, i) => enqueue(() => swing(i)));
     enqueue(
       () =>
         new Promise<void>((res) => {
-          window.setTimeout(() => {
+          // Wheels and trackpads keep sending momentum while the hammer works.
+          // Letting go mid-flick would throw the visitor to the bottom of the
+          // page, so the hold waits for their scrolling to go quiet first.
+          const QUIET = 320;
+          const MAX_WAIT = 1800;
+          const started = performance.now();
+          let quietTimer = 0;
+          const inputs = ["wheel", "touchmove", "keydown"] as const;
+          const onInput = () => {
+            window.clearTimeout(quietTimer);
+            if (performance.now() - started > MAX_WAIT) return letGo();
+            quietTimer = window.setTimeout(letGo, QUIET);
+          };
+          function letGo() {
+            window.clearTimeout(quietTimer);
+            inputs.forEach((t) => window.removeEventListener(t, onInput, true));
             // The glide onward passes back over the blow points, so the hold
             // only ends once it has arrived.
             let released = false;
@@ -215,16 +230,18 @@ function LiveProcess() {
             };
             if (lenis) {
               lenis.start();
-              lenis.scrollTo(scrollFor(RELEASE_TO), { duration: 0.9, force: true, onComplete: release });
+              lenis.scrollTo(scrollFor(RELEASE_TO), { duration: 0.6, force: true, onComplete: release });
               // If the visitor scrolls during the glide, Lenis drops it without
               // completing; the hold still ends.
-              window.setTimeout(release, 1300);
+              window.setTimeout(release, 1000);
             } else {
               document.documentElement.style.overflow = "";
               window.scrollTo({ top: scrollFor(RELEASE_TO), behavior: "smooth" });
-              window.setTimeout(release, 900);
+              window.setTimeout(release, 700);
             }
-          }, 380);
+          }
+          inputs.forEach((t) => window.addEventListener(t, onInput, { capture: true, passive: true }));
+          quietTimer = window.setTimeout(letGo, QUIET);
         }),
     );
   }
@@ -285,7 +302,7 @@ function LiveProcess() {
       ref={sectionRef}
       data-stage="Process"
       aria-label="How a build happens"
-      className="relative h-[520vh]"
+      className="relative h-[340vh]"
     >
       <div className="sticky top-0 flex h-svh flex-col overflow-hidden">
         {/* Heat on the room, not just the metal. */}
