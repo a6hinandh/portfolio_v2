@@ -39,12 +39,12 @@ export function generateMetadata(): Metadata {
   }
   return {
     metadataBase,
+    // The tab reads as the handle, then where you are: "a6hinandh — About".
     title: {
-      default: `${site.name} — ${site.role}`,
-      template: `%s — ${site.name}`,
+      default: `${site.githubUser} — Home`,
+      template: `${site.githubUser} — %s`,
     },
     description: site.tagline,
-    icons: { icon: "/logo.png" },
     openGraph: {
       title: `${site.name} — ${site.role}`,
       description: site.tagline,

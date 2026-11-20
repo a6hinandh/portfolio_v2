@@ -324,6 +324,15 @@ body {
   }
 }
 
+/* The hero name's SVG type. Laid out at 100 units; the SVG scales to fit. */
+.name-type {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 100px;
+  letter-spacing: -0.055em;
+  user-select: none;
+}
+
 /* Text that turns over on hover: characters roll up one after another. */
 .roll-char > span {
   transition: transform 520ms var(--ease-premium);
