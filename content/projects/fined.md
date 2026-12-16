@@ -12,5 +12,6 @@ stack:
 - Google Gemini
 - Three.js
 repo: https://github.com/a6hinandh/FinEd
+live: https://fined-7zy8.onrender.com
 featured: false
 ---

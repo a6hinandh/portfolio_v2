@@ -11,5 +11,6 @@ stack:
 - PostgreSQL
 - WebSockets
 repo: https://github.com/a6hinandh/escape_room
+live: https://escape-room-gamma-one.vercel.app
 featured: false
 ---

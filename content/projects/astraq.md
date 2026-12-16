@@ -12,5 +12,6 @@ stack:
 - FAISS
 - Google Gemini
 repo: https://github.com/a6hinandh/AstraQ_Backend
+live: https://astraq-am.onrender.com
 featured: true
 ---

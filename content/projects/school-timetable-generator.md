@@ -11,6 +11,7 @@ stack:
 - Google OR-Tools
 - MongoDB
 repo: https://github.com/a6hinandh/School_TimeTable_Generator
+live: https://timetable-generator-t4h3.onrender.com
 hallmark: First full-stack product
 featured: true
 ---

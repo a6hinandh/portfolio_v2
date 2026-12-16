@@ -12,5 +12,6 @@ stack:
 - Supabase
 - Leaflet
 repo: https://github.com/a6hinandh/Climorae
+live: https://climorae-vx.onrender.com
 featured: false
 ---
