@@ -171,7 +171,18 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
         <div className="rail mt-16 space-y-4 md:mt-24">
           {p.media.video ? (
             <MaskReveal className="overflow-hidden rounded-md bg-ink-900">
-              <video src={p.media.video} controls playsInline preload="metadata" className="w-full" />
+              {/* Phone recordings are portrait: cap the height and centre them
+                  rather than stretching them to the full rail width. */}
+              <video
+                src={p.media.video}
+                autoPlay
+                muted
+                loop
+                playsInline
+                controls
+                preload="metadata"
+                className="mx-auto block max-h-[80vh] w-auto max-w-full"
+              />
             </MaskReveal>
           ) : null}
           <div className="grid gap-4 md:grid-cols-2">
