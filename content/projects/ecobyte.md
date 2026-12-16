@@ -24,10 +24,10 @@ EcoByte was our first Flutter app, and really the first actual product we built 
 
 ## What it does
 
-- **Identify a device from a photo.** Google Cloud Vision labels the object, and the app matches those labels against known device types. Gemini then explains what the device contains, whether it can be repaired or reused, and how to dispose of it safely.
+- **Identify a device from a photo.** EcoBot, the in-app assistant, takes a photo, voice or a typed question. Google Cloud Vision labels the object, and the app matches those labels against known device types. Gemini then explains what the device contains, whether it can be repaired or reused, and how to dispose of it safely.
 - **Find a recycler.** A map of recycling centres, searchable by city, name or category, with contact details and directions.
 - **Give it a second life.** A marketplace for listing and buying reusable electronics, so a working device doesn't become waste at all.
-- **Community and learning.** A feed for sharing posts and photos, a daily quiz, and short reads on why e-waste matters, mapped to the UN Sustainable Development Goals it touches.
+- **Community and learning.** A feed for sharing posts and photos, a daily quiz, a game for sorting e-waste correctly with rewards and a leaderboard, and short reads on why e-waste matters, mapped to the UN Sustainable Development Goals it touches.
 
 Everything runs on Supabase: accounts, email verification and password reset, the database with row-level security, and storage for uploads.
 
