@@ -3,8 +3,9 @@ import { PageHero } from "@/components/forge/PageHero";
 import { SectionHead } from "@/components/forge/SectionHead";
 import { ForgedPlate } from "@/components/work/ForgedPlate";
 import { Armory } from "@/components/work/Armory";
+import { Upstream } from "@/components/work/Upstream";
 import { Reveal } from "@/components/motion";
-import { getProjects, toCard } from "@/lib/content";
+import { getOpenSource, getProjects, toCard } from "@/lib/content";
 
 export const metadata: Metadata = {
   title: "Work",
@@ -16,6 +17,7 @@ export default function WorkPage() {
   const featured = ledger.filter((e) => e.featured);
   const hackathons = ledger.filter((e) => e.type === "Hackathon").length;
   const years = Array.from(new Set(ledger.map((e) => e.year))).sort();
+  const upstream = getOpenSource();
 
   return (
     <>
@@ -49,6 +51,20 @@ export default function WorkPage() {
           <Armory entries={ledger} />
         </div>
       </section>
+
+      {upstream.length ? (
+        <section className="section-y">
+          <div className="rail">
+            <SectionHead
+              code="03 · Open source"
+              title="Merged"
+              hot="upstream"
+              aside="Fixes I've contributed to other people's projects, each one reviewed and merged by its maintainers."
+            />
+            <Upstream projects={upstream} />
+          </div>
+        </section>
+      ) : null}
     </>
   );
 }

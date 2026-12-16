@@ -188,6 +188,33 @@ export const getCertifications = cache((): Certification[] => {
   }));
 });
 
+const openSourceSchema = z.object({
+  projects: z.array(
+    z.object({
+      name: z.string(),
+      org: z.string(),
+      href: z.string().url(),
+      about: z.string(),
+      changes: z.array(
+        z.object({
+          ref: text,
+          href: z.string().url(),
+          date: dateText,
+          title: z.string(),
+          line: optionalText,
+        }),
+      ),
+    }),
+  ),
+});
+export type OpenSourceProject = z.infer<typeof openSourceSchema>["projects"][number];
+/** Upstream contributions. No file, no section. */
+export const getOpenSource = cache((): OpenSourceProject[] => {
+  const file = path.join(CONTENT, "opensource.md");
+  if (!fs.existsSync(file)) return [];
+  return parse(openSourceSchema, read(file).data, file).projects;
+});
+
 const timelineSchema = z.object({
   entries: z.array(
     z.object({
@@ -212,7 +239,7 @@ export const getTimeline = cache((): TimelineEntry[] => {
 // Projects
 // ---------------------------------------------------------------------------
 
-export const PROJECT_TYPES = ["AI", "Full-stack", "Mobile", "Hackathon", "Tooling"] as const;
+export const PROJECT_TYPES = ["AI", "Full-stack", "Mobile", "Hackathon", "Tooling", "Research"] as const;
 
 const projectSchema = z.object({
   title: z.string(),
