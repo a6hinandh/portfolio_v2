@@ -19,7 +19,7 @@ featured: true
 
 ## Where it started
 
-During my internship I worked on a low-cost licence plate reader: CCTV feeds on Raspberry Pi-class hardware, YOLO to find the plate, tracking, then OCR to read it. It worked, but it kept producing wrong plate numbers, and the worst part was that it never said so. A rain-smeared or glare-washed plate still came back with high confidence and a perfectly valid-looking number.
+A while back I was working on another project, a low-cost licence plate reader for moving cars: CCTV feeds on Raspberry Pi-class hardware, YOLO to find the plate, tracking, then OCR to read it. It worked, but it kept producing wrong plate numbers, and the worst part was that it never said so. A rain-smeared or glare-washed plate still came back with high confidence and a perfectly valid-looking number.
 
 I didn't know much about computer vision then, so I started digging, and found that this has a name: **silent failure**. The environment degrades, the model keeps running, no rule is broken, so the confidence stays high and everything downstream trusts an answer that is wrong. It's not specific to plates either. Traffic counters, crowd monitors and factory inspection cameras all fail the same way.
 
