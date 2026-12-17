@@ -4,6 +4,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { m } from "framer-motion";
 import { Reveal } from "@/components/motion";
+import { Arrow } from "@/components/Arrow";
 
 /**
  * Every section opens the same way: a stamped mono code, a heavy stamped title,
@@ -76,9 +77,7 @@ export function SectionHead({
             className="group/link index-label tap gap-2 text-cream-dim transition-colors hover:text-cream"
           >
             <span className="u-draw pb-1">{hrefLabel}</span>
-            <span aria-hidden className="text-ember-500 transition-transform duration-300 group-hover/link:translate-x-1">
-              →
-            </span>
+            <Arrow className="text-ember-500 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/link:translate-x-1" />
           </Link>
         </Reveal>
       ) : null}

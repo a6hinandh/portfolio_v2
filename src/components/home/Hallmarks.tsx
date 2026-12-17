@@ -5,6 +5,7 @@ import Link from "next/link";
 import { m, useReducedMotion } from "framer-motion";
 import { strikeAt } from "@/components/forge/Sparks";
 import type { Achievement } from "@/lib/content";
+import { Arrow } from "@/components/Arrow";
 
 /**
  * Wins and roles as hallmarks — the stamp a smith strikes into finished work.
@@ -82,8 +83,8 @@ function Hallmark({ entry, index }: { entry: Achievement; index: number }) {
         </p>
         <p className="mt-3 text-[0.9rem] leading-relaxed text-cream-dim">{entry.summary}</p>
         {entry.body ? (
-          <Link href={`/hallmarks/${entry.slug}`} className="index-label tap mt-2 gap-2 text-ember-400 hover:text-ember-300">
-            The story <span aria-hidden>→</span>
+          <Link href={`/hallmarks/${entry.slug}`} className="group/arrow index-label tap mt-2 gap-2 text-ember-400 hover:text-ember-300">
+            The story <Arrow className="transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/arrow:translate-x-1 group-focus-visible/arrow:translate-x-1" />
           </Link>
         ) : null}
       </m.div>

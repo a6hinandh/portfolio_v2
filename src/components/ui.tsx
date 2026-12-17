@@ -4,6 +4,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { m } from "framer-motion";
 import { Counter, EASE, Seam, WordReveal } from "@/components/motion";
+import { Arrow } from "@/components/Arrow";
 
 /* ---------------------------------------------------------------------------
    IndexLabel — the mono code that runs through the whole site. Every section,
@@ -93,12 +94,7 @@ export function SectionHeader({
               className="group/all index-label tap gap-2 text-cream-dim transition-colors hover:text-cream"
             >
               <span className="u-draw pb-1">{hrefLabel ?? "View all"}</span>
-              <span
-                aria-hidden
-                className="inline-block text-ember-500 transition-transform duration-400 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/all:translate-x-1"
-              >
-                →
-              </span>
+              <Arrow className="text-ember-500 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/all:translate-x-1" />
             </Link>
           </m.div>
         ) : null}

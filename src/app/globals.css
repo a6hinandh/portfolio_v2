@@ -605,3 +605,22 @@ body {
     margin-top: 0.15rem !important;
   }
 }
+
+/* A down arrow that hangs in the air and drifts, so the eye follows it down. */
+@keyframes arrow-float {
+  0%,
+  100% {
+    transform: translateY(-2px);
+  }
+  50% {
+    transform: translateY(2px);
+  }
+}
+.arrow-float {
+  animation: arrow-float 2.2s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .arrow-float {
+    animation: none;
+  }
+}

@@ -3,6 +3,7 @@
 import { useRef, useState, type PointerEvent } from "react";
 import { useInView } from "framer-motion";
 import type { Contributions, Day } from "@/lib/github";
+import { Arrow } from "@/components/Arrow";
 
 // Cold ink to white-hot. Level 0 is a day the forge stayed cold.
 const HEAT = ["#1a1916", "#6b2205", "#d2440a", "#ff8a4c", "#fff6ec"];
@@ -155,14 +156,14 @@ export function HeatMap({ data }: { data: Contributions }) {
         ) : null}
 
         {/* Legend */}
-        <div aria-hidden className="mt-5 flex items-center justify-between gap-4">
+        <div aria-hidden className="mt-5 flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
           <a
             href={`https://github.com/${data.user}`}
             target="_blank"
             rel="noopener noreferrer"
-            className="index-label tap u-draw text-cream-dim hover:text-cream"
+            className="group/arrow index-label tap gap-2 text-cream-dim hover:text-cream"
           >
-            github.com/{data.user} ↗
+            <span className="u-draw">github.com/{data.user}</span> <Arrow dir="out" className="transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/arrow:translate-x-0.5 group-hover/arrow:-translate-y-0.5 group-focus-visible/arrow:translate-x-0.5 group-focus-visible/arrow:-translate-y-0.5" />
           </a>
           <span className="micro-label flex items-center gap-2 text-cream-faint">
             Cold

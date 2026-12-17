@@ -9,6 +9,7 @@ import { mdxComponents } from "@/components/mdx";
 import { MaskReveal, Reveal, Seam } from "@/components/motion";
 import { MetaGrid, StatBlock, Tag } from "@/components/ui";
 import { getAchievements, getProject, getWrittenProjects } from "@/lib/content";
+import { Arrow } from "@/components/Arrow";
 
 // Only projects with a write-up have a page; everything else 404s.
 export const dynamicParams = false;
@@ -80,9 +81,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
           <Reveal>
             <div className="mb-6 flex flex-wrap items-center gap-x-5 gap-y-2">
               <Link href="/work" className="group/back index-label tap -my-2 gap-2 text-cream-faint hover:text-cream">
-                <span aria-hidden className="transition-transform group-hover/back:-translate-x-1">
-                  ←
-                </span>
+                <Arrow dir="left" className="transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/back:-translate-x-1" />
                 Work
               </Link>
               <span aria-hidden className="h-3 w-px bg-ink-600" />
@@ -116,18 +115,18 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
           <Reveal delay={0.25}>
             <div className="mt-8 flex flex-wrap gap-3">
               {p.live ? (
-                <a href={p.live} target="_blank" rel="noopener noreferrer" className="index-label tap rounded-full bg-ember-500 px-5 font-semibold text-ink-950 hover:bg-ember-400">
-                  Live ↗
+                <a href={p.live} target="_blank" rel="noopener noreferrer" className="group/arrow index-label tap gap-2 rounded-full bg-ember-500 px-5 font-semibold text-ink-950 hover:bg-ember-400">
+                  Live <Arrow dir="out" className="transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/arrow:translate-x-0.5 group-hover/arrow:-translate-y-0.5 group-focus-visible/arrow:translate-x-0.5 group-focus-visible/arrow:-translate-y-0.5" />
                 </a>
               ) : null}
               {p.repo ? (
-                <a href={p.repo} target="_blank" rel="noopener noreferrer" className="index-label tap rounded-full border border-ink-600 px-5 text-cream hover:border-cream-faint">
-                  Source ↗
+                <a href={p.repo} target="_blank" rel="noopener noreferrer" className="group/arrow index-label tap gap-2 rounded-full border border-ink-600 px-5 text-cream hover:border-cream-faint">
+                  Source <Arrow dir="out" className="transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/arrow:translate-x-0.5 group-hover/arrow:-translate-y-0.5 group-focus-visible/arrow:translate-x-0.5 group-focus-visible/arrow:-translate-y-0.5" />
                 </a>
               ) : null}
               {event?.body ? (
-                <Link href={`/hallmarks/${event.slug}`} className="index-label tap text-cream-faint hover:text-cream">
-                  Built at {event.org} · {event.title} →
+                <Link href={`/hallmarks/${event.slug}`} className="group/arrow index-label tap gap-2 text-cream-faint hover:text-cream">
+                  Built at {event.org} · {event.title} <Arrow className="transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/arrow:translate-x-1 group-focus-visible/arrow:translate-x-1" />
                 </Link>
               ) : event ? (
                 <span className="index-label tap text-cream-faint">

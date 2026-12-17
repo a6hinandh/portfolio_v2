@@ -1,5 +1,6 @@
 import { Reveal } from "@/components/motion";
 import type { OpenSourceProject } from "@/lib/content";
+import { Arrow } from "@/components/Arrow";
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 /** "2026-10" → "Oct 2026"; a bare year stays as it is. */
@@ -27,9 +28,7 @@ export function Upstream({ projects }: { projects: OpenSourceProject[] }) {
                 className="group/link inline-flex items-baseline gap-3 font-display text-[1.6rem] font-semibold tracking-tight text-cream"
               >
                 <span className="u-draw">{p.name}</span>
-                <span aria-hidden className="text-[1rem] text-ember-500 transition-transform duration-300 group-hover/link:translate-x-1">
-                  ↗
-                </span>
+                <Arrow dir="out" className="self-center text-[1.1rem] text-ember-500 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/link:translate-x-0.5 group-hover/link:-translate-y-0.5" />
               </a>
               <p className="mt-2 max-w-[60ch] text-[0.95rem] leading-relaxed text-cream-dim">{p.about}</p>
             </div>
@@ -50,7 +49,7 @@ export function Upstream({ projects }: { projects: OpenSourceProject[] }) {
                     {c.line ? <p className="mt-2 max-w-[60ch] text-[0.95rem] leading-relaxed text-cream-dim">{c.line}</p> : null}
                   </div>
                   <span className="index-label text-cream-faint transition-colors group-hover/row:text-cream md:text-right">
-                    Merged · {month(c.date)} <span aria-hidden className="text-ember-500">↗</span>
+                    Merged · {month(c.date)} <Arrow dir="out" className="ml-1 text-ember-500 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/row:translate-x-0.5 group-hover/row:-translate-y-0.5" />
                   </span>
                 </a>
               </Reveal>

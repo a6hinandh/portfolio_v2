@@ -7,6 +7,7 @@ import { ForgeBackdrop } from "@/components/forge/ForgeBackdrop";
 import { HeatName } from "@/components/home/HeatName";
 import { EASE } from "@/components/motion";
 import type { Profile } from "@/lib/content";
+import { Arrow } from "@/components/Arrow";
 
 const FADE = "linear-gradient(to bottom, #000 0%, #000 70%, transparent 100%)";
 const AFTER = 1.15; // when the supporting content follows the name in
@@ -117,30 +118,37 @@ export function Hero({ site }: { site: Pick<Profile, "name" | "fullName" | "shor
           >
             {/* Primary: a cut plate of hot metal. On hover it heats from the
                 bottom up toward white, and the arrow drops through. */}
-            <Link href="/#work" className="plate-btn group/cta tap relative isolate gap-3 bg-ember-500 pl-6 pr-5 text-ink-950">
+            <Link
+              href="/#work"
+              className="plate-btn group/cta tap relative isolate min-h-[3.25rem] gap-3 bg-ember-500 pl-6 pr-5 text-ink-950"
+            >
               <span
                 aria-hidden
                 className="absolute inset-0 -z-10 translate-y-full bg-gradient-to-t from-ember-300 via-ember-200 to-white-hot transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/cta:translate-y-0 group-focus-visible/cta:translate-y-0"
               />
-              <span className="index-label font-semibold">See the work</span>
-              <span aria-hidden className="relative h-4 w-3 overflow-hidden text-[0.9rem] leading-4">
-                <span className="absolute inset-0 transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/cta:translate-y-full">
-                  ↓
+              <span className="font-display text-[1.02rem] font-semibold tracking-[-0.01em]">See the work</span>
+              {/* At rest the arrow floats, pointing down the page; on hover it
+                  drops out of the plate and a fresh one falls in from above. */}
+              <span aria-hidden className="relative h-5 w-5 overflow-hidden">
+                <span className="arrow-float absolute inset-0 grid place-items-center group-hover/cta:[animation-play-state:paused]">
+                  <span className="grid place-items-center transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/cta:translate-y-full group-focus-visible/cta:translate-y-full">
+                    <Arrow dir="down" className="h-[1.1rem] w-[1.1rem]" />
+                  </span>
                 </span>
-                <span className="absolute inset-0 -translate-y-full transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/cta:translate-y-0">
-                  ↓
+                <span className="absolute inset-0 grid -translate-y-full place-items-center transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/cta:translate-y-0 group-focus-visible/cta:translate-y-0">
+                  <Arrow dir="down" className="h-[1.1rem] w-[1.1rem]" />
                 </span>
               </span>
             </Link>
 
             {/* Secondary: the same cut plate, still cold. Hover brings up its
                 edge and a sheen slides across, like light catching steel. */}
-            <Link href="/resume" className="plate-btn plate-btn-cold group/res tap relative isolate overflow-hidden px-6 text-cream">
+            <Link href="/resume" className="plate-btn plate-btn-cold group/res tap relative isolate min-h-[3.25rem] overflow-hidden px-7 text-cream">
               <span
                 aria-hidden
                 className="pointer-events-none absolute inset-y-0 -left-1/2 -z-[1] w-1/2 -skew-x-12 bg-gradient-to-r from-transparent via-cream/15 to-transparent transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/res:translate-x-[300%] group-focus-visible/res:translate-x-[300%]"
               />
-              <span className="index-label">Resume</span>
+              <span className="font-display text-[1.02rem] font-medium tracking-[-0.01em]">Resume</span>
             </Link>
           </m.div>
         </m.div>

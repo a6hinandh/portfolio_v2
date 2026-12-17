@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { m } from "framer-motion";
 import Link from "next/link";
 import type { ProjectCard } from "@/lib/content";
+import { Arrow } from "@/components/Arrow";
 
 /**
  * Every build, as a rack you can pull pieces off. A row heats from the left
@@ -119,18 +120,18 @@ export function Armory({ entries }: { entries: ProjectCard[] }) {
                           target="_blank"
                           rel="noopener noreferrer"
                           tabIndex={isOpen ? 0 : -1}
-                          className="index-label tap rounded-sm bg-ember-500 px-4 font-semibold text-ink-950 hover:bg-ember-400"
+                          className="group/arrow index-label tap gap-2 rounded-sm bg-ember-500 px-4 font-semibold text-ink-950 hover:bg-ember-400"
                         >
-                          Live ↗
+                          Live <Arrow dir="out" className="transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/arrow:translate-x-0.5 group-hover/arrow:-translate-y-0.5 group-focus-visible/arrow:translate-x-0.5 group-focus-visible/arrow:-translate-y-0.5" />
                         </a>
                       ) : null}
                       {e.hasPage ? (
                         <Link
                           href={`/work/${e.slug}`}
                           tabIndex={isOpen ? 0 : -1}
-                          className="index-label tap rounded-sm bg-cream px-4 font-semibold text-ink-950 hover:bg-white-hot"
+                          className="group/arrow index-label tap gap-2 rounded-sm bg-cream px-4 font-semibold text-ink-950 hover:bg-white-hot"
                         >
-                          Read the build →
+                          Read the build <Arrow className="transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/arrow:translate-x-1 group-focus-visible/arrow:translate-x-1" />
                         </Link>
                       ) : null}
                       {e.repo ? (
@@ -139,9 +140,9 @@ export function Armory({ entries }: { entries: ProjectCard[] }) {
                           target="_blank"
                           rel="noopener noreferrer"
                           tabIndex={isOpen ? 0 : -1}
-                          className="index-label tap rounded-sm border border-ink-600 px-4 text-cream hover:border-ember-500"
+                          className="group/arrow index-label tap gap-2 rounded-sm border border-ink-600 px-4 text-cream hover:border-ember-500"
                         >
-                          Source ↗
+                          Source <Arrow dir="out" className="transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/arrow:translate-x-0.5 group-hover/arrow:-translate-y-0.5 group-focus-visible/arrow:translate-x-0.5 group-focus-visible/arrow:-translate-y-0.5" />
                         </a>
                       ) : null}
                     </div>

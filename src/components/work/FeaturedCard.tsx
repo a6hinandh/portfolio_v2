@@ -1,4 +1,5 @@
 import type { ProjectCard } from "@/lib/content";
+import { Arrow } from "@/components/Arrow";
 
 /**
  * A featured build as a small, text-only plate: what it is, what it was built
@@ -40,9 +41,7 @@ export function FeaturedCard({ entry }: { entry: ProjectCard }) {
         <p className="font-mono text-[0.72rem] leading-relaxed text-cream-faint">{entry.stack.slice(0, 5).join(" · ")}</p>
         <span className="index-label mt-3 flex items-center gap-2 text-cream-dim transition-colors group-hover/card:text-ember-400">
           {cta}
-          <span aria-hidden className="transition-transform duration-300 group-hover/card:translate-x-0.5 group-hover/card:-translate-y-0.5">
-            ↗
-          </span>
+          <Arrow dir="out" className="transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/card:translate-x-0.5 group-hover/card:-translate-y-0.5" />
         </span>
       </div>
     </a>
