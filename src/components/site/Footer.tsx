@@ -8,8 +8,8 @@ import { strike, strikeAt } from "@/components/forge/Sparks";
 import { EASE } from "@/components/motion";
 import { navLinks } from "@/lib/nav";
 import type { Profile } from "@/lib/content";
+import { Arrow } from "@/components/Arrow";
 
-type Ember = { ch: string; x: number; y: number; r: number };
 type Status = "idle" | "sending" | "sent" | "failed";
 
 /**
@@ -18,6 +18,12 @@ type Status = "idle" | "sending" | "sent" | "failed";
  * why the old Express contact service can't send.) These IDs are public by design.
  */
 const EMAILJS = { service: "service_ihmcgbi", template: "template_xu0i83e", publicKey: "UXxxfoSmDyuo1D3z-" };
+
+// The envelope's flap, open above the body and folded shut over it.
+const FLAP_OPEN = "M6 22 L32 4 L58 22";
+const FLAP_SHUT = "M6 22 L32 40 L58 22";
+const SEAL = 1000; // ms until the sealed envelope drops
+const FALL = 700; // ms the drop takes
 
 const EXAMPLES = [
   "a tool that turns lecture notes into flashcards",
@@ -34,7 +40,8 @@ const EXAMPLES = [
 export function Footer({ site }: { site: Pick<Profile, "name" | "email" | "location" | "version" | "socials"> }) {
   const reduce = useReducedMotion();
   const [idea, setIdea] = useState("");
-  const [burning, setBurning] = useState<Ember[] | null>(null);
+  // The send animation: the form folds into an envelope, which then drops into the fire.
+  const [envelope, setEnvelope] = useState<{ stage: "seal" | "fall"; drop: number } | null>(null);
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [trap, setTrap] = useState("");
@@ -46,6 +53,7 @@ export function Footer({ site }: { site: Pick<Profile, "name" | "email" | "locat
   const inputRef = useRef<HTMLInputElement>(null);
   const mouthRef = useRef<HTMLDivElement>(null);
   const furnaceRef = useRef<HTMLDivElement>(null);
+  const deskRef = useRef<HTMLDivElement>(null);
   const copyRef = useRef<HTMLButtonElement>(null);
   const emailRef = useRef<HTMLInputElement>(null);
 
@@ -92,17 +100,7 @@ export function Footer({ site }: { site: Pick<Profile, "name" | "email" | "locat
     if (!text) return shake(inputRef.current);
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(from)) return shake(emailRef.current);
 
-    // Each letter gets its own fall, decided once here rather than on every render.
-    setBurning(
-      Array.from(text.slice(0, 70)).map((ch) => ({
-        ch,
-        y: 260 + Math.random() * 160,
-        x: (Math.random() - 0.5) * 80,
-        r: (Math.random() - 0.5) * 140,
-      })),
-    );
     setStatus("sending");
-    setIdea("");
 
     // A filled honeypot means a bot: play the animation, send nothing.
     const request = trap
@@ -122,37 +120,44 @@ export function Footer({ site }: { site: Pick<Profile, "name" | "email" | "locat
           .catch(() => false);
 
     // The fire takes at least as long as the animation, however fast the server is.
-    const shown = new Promise((r) => window.setTimeout(r, reduce ? 0 : 1500));
+    const shown = new Promise((r) => window.setTimeout(r, reduce ? 0 : SEAL + FALL + 450));
     Promise.all([request, shown]).then(([ok]) => {
-      setBurning(null);
+      setEnvelope(null);
       if (ok) {
+        setIdea("");
         setSentTo(from);
         setStatus("sent");
         setName("");
         setEmail("");
       } else {
-        setIdea(text);
         setStatus("failed");
       }
     });
 
     if (reduce) return;
 
-    // The idea falls into the fire, the fire flares, sparks go up.
+    // Fold the form into an envelope, seal it, then drop it to the fire's edge.
+    const desk = deskRef.current?.getBoundingClientRect();
+    const mouth = mouthRef.current?.getBoundingClientRect();
+    const drop = desk && mouth ? mouth.top - desk.top - 10 : 320;
+    setEnvelope({ stage: "seal", drop });
+    window.setTimeout(() => setEnvelope({ stage: "fall", drop }), SEAL);
+
+    // It lands: the fire flares and throws sparks up along its whole width.
     window.setTimeout(() => {
       if (furnaceRef.current) {
-        animate(furnaceRef.current, { scale: [1, 1.18, 1], opacity: [0.85, 1, 0.85] }, { duration: 1.2, ease: EASE });
+        animate(furnaceRef.current, { scaleY: [1, 1.3, 1], opacity: [0.85, 1, 0.85] }, { duration: 1.2, ease: EASE });
       }
       const r = mouthRef.current?.getBoundingClientRect();
       if (r) {
-        for (let i = 0; i < 5; i++) {
+        for (let i = 0; i < 6; i++) {
           window.setTimeout(
-            () => strike({ x: r.left + r.width * (0.2 + Math.random() * 0.6), y: r.top, count: 22, power: 1.4, spread: Math.PI * 0.7 }),
-            i * 90,
+            () => strike({ x: r.left + r.width * (0.15 + Math.random() * 0.7), y: r.top, count: 22, power: 1.4, spread: Math.PI * 0.7 }),
+            i * 80,
           );
         }
       }
-    }, 650);
+    }, SEAL + FALL - 120);
   };
 
   const copy = async () => {
@@ -168,19 +173,23 @@ export function Footer({ site }: { site: Pick<Profile, "name" | "email" | "locat
 
   return (
     <footer id="contact" data-stage="Furnace" className="no-print relative isolate mt-auto overflow-hidden">
-      {/* The furnace mouth */}
-      <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 flex justify-center">
-        <div ref={furnaceRef} className="h-[44rem] w-[min(100rem,190vw)] translate-y-[60%]">
-          <div
-            className="furnace-breathe h-full w-full rounded-[50%]"
-            style={{
-              background:
-                "radial-gradient(closest-side, #fff6ec 0%, #ffb07a 9%, #f4570d 24%, rgba(154,50,8,0.55) 46%, rgba(58,18,3,0.25) 68%, transparent 100%)",
-            }}
-          />
-        </div>
+      {/* The fire: a bed of heat along the whole bottom edge, brightest in a few
+          places along it, so it reads as a hearth rather than a spotlight. */}
+      <div ref={furnaceRef} aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-[24rem] origin-bottom md:h-[30rem]">
+        <div
+          className="furnace-breathe h-full w-full origin-bottom"
+          style={{
+            background: [
+              "radial-gradient(34% 55% at 10% 100%, rgba(255,176,122,0.4), rgba(244,87,13,0.22) 45%, transparent 80%)",
+              "radial-gradient(34% 62% at 36% 100%, rgba(255,176,122,0.45), rgba(244,87,13,0.24) 45%, transparent 80%)",
+              "radial-gradient(34% 62% at 64% 100%, rgba(255,176,122,0.45), rgba(244,87,13,0.24) 45%, transparent 80%)",
+              "radial-gradient(34% 55% at 90% 100%, rgba(255,176,122,0.4), rgba(244,87,13,0.22) 45%, transparent 80%)",
+              "linear-gradient(to top, rgba(255,214,170,0.4) 0, rgba(255,138,76,0.42) 2%, rgba(244,87,13,0.3) 14%, rgba(154,50,8,0.16) 38%, transparent 72%)",
+            ].join(", "),
+          }}
+        />
       </div>
-      <ForgeBackdrop density={1.2} intensity={1} source={{ x: 0.5, y: 1.02 }} className="-z-10" />
+      <ForgeBackdrop density={1.2} intensity={1} source={{ x: 0.5, y: 1.02 }} spread={1} className="-z-10" />
 
       <div className="rail relative pb-10 pt-24 md:pt-36">
         <div className="mx-auto max-w-5xl text-center">
@@ -228,121 +237,161 @@ export function Footer({ site }: { site: Pick<Profile, "name" | "email" | "locat
           </m.p>
 
           {/* The idea ------------------------------------------------------ */}
-          <div className="relative mx-auto mt-10 max-w-2xl">
-            <form
-              id="idea-form"
-              ref={formRef}
-              onSubmit={submit}
-              className="group/idea flex items-center gap-2 rounded-full border border-cream/20 bg-ink-950/70 p-1.5 pl-6 backdrop-blur-md transition-colors focus-within:border-ember-500/80"
-            >
-              <label htmlFor="idea" className="sr-only">
-                Your idea
-              </label>
-              <span aria-hidden className="font-mono text-[0.85rem] text-ember-500">
-                →
-              </span>
-              <input
-                ref={inputRef}
-                id="idea"
-                value={idea}
-                onChange={(e) => {
-                  setIdea(e.target.value);
-                  if (status !== "sending") setStatus("idle");
-                }}
-                placeholder={reduce ? EXAMPLES[0] : hint || " "}
-                maxLength={240}
-                autoComplete="off"
-                className="min-w-0 flex-1 bg-transparent py-3 text-left text-[1rem] text-cream outline-none placeholder:text-cream-faint md:text-[1.1rem]"
-              />
-              <button
-                type="submit"
-                disabled={status === "sending"}
-                className="index-label tap shrink-0 disabled:opacity-60 gap-2 rounded-full bg-ember-500 px-5 font-semibold text-ink-950 transition-colors hover:bg-ember-400 md:px-6"
-              >
-                <span className="hidden sm:inline">{status === "sending" ? "Burning" : "Throw it in"}</span>
-                <span className="sm:hidden">Send</span>
-                <span aria-hidden>↓</span>
-              </button>
-            </form>
-
-            {/* Who it's from: opens once there's an idea, so the furnace stays one line until then. */}
+          <div ref={deskRef} className="relative mx-auto mt-10 max-w-2xl">
             <m.div
               initial={false}
-              animate={idea || name || email || status === "sending" || status === "failed" ? { height: "auto", opacity: 1 } : { height: 0, opacity: 0 }}
-              transition={{ duration: 0.45, ease: EASE }}
-              className="overflow-hidden"
+              animate={envelope ? { scale: 0.25, opacity: 0, filter: "blur(6px)" } : { scale: 1, opacity: 1, filter: "blur(0px)" }}
+              transition={{ duration: envelope ? 0.45 : 0.6, ease: EASE }}
             >
-              <div className="grid gap-2 pt-3 sm:grid-cols-2">
-                <label htmlFor="from-name" className="sr-only">
-                  Your name
+              <form
+                id="idea-form"
+                ref={formRef}
+                onSubmit={submit}
+                className="flex items-center gap-2 rounded-full border border-cream/20 bg-ink-950/70 p-1.5 pl-5 backdrop-blur-md transition-colors focus-within:border-cream/45 md:pl-6"
+              >
+                <label htmlFor="idea" className="sr-only">
+                  Your idea
                 </label>
                 <input
-                  id="from-name"
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  placeholder="Your name"
-                  maxLength={80}
-                  autoComplete="name"
-                  form="idea-form"
-                  className="rounded-full border border-cream/15 bg-ink-950/70 px-5 py-2.5 text-[0.95rem] text-cream outline-none backdrop-blur-md transition-colors placeholder:text-cream-faint focus:border-ember-500/80"
-                  style={{ borderRadius: 9999 }}
-                />
-                <label htmlFor="from-email" className="sr-only">
-                  Your email, so I can reply
-                </label>
-                <input
-                  ref={emailRef}
-                  id="from-email"
-                  type="email"
-                  value={email}
+                  ref={inputRef}
+                  id="idea"
+                  value={idea}
                   onChange={(e) => {
-                    setEmail(e.target.value);
-                    if (status === "failed") setStatus("idle");
+                    setIdea(e.target.value);
+                    if (status !== "sending") setStatus("idle");
                   }}
-                  placeholder="Your email, so I can reply"
-                  maxLength={120}
-                  autoComplete="email"
-                  inputMode="email"
-                  form="idea-form"
-                  className="rounded-full border border-cream/15 bg-ink-950/70 px-5 py-2.5 text-[0.95rem] text-cream outline-none backdrop-blur-md transition-colors placeholder:text-cream-faint focus:border-ember-500/80"
-                  style={{ borderRadius: 9999 }}
+                  placeholder={reduce ? EXAMPLES[0] : hint || " "}
+                  maxLength={240}
+                  autoComplete="off"
+                  className="min-w-0 flex-1 bg-transparent py-3 text-left text-[1rem] text-cream placeholder:text-cream-faint md:text-[1.1rem]"
+                  style={{ outline: "none" }}
                 />
-              </div>
-              {/* Honeypot: hidden from people, irresistible to bots. */}
-              <input
-                aria-hidden
-                tabIndex={-1}
-                value={trap}
-                onChange={(e) => setTrap(e.target.value)}
-                autoComplete="off"
-                name="website"
-                className="absolute -left-[9999px] h-0 w-0 opacity-0"
-              />
+                {/* Hot metal like the hero's button: heat rises through it on hover
+                    and the arrow, floating at rest, drops toward the fire. */}
+                <button
+                  type="submit"
+                  disabled={status === "sending"}
+                  aria-label="Throw it in"
+                  className="group/throw relative isolate inline-flex h-11 w-11 shrink-0 items-center justify-center gap-2.5 overflow-hidden rounded-full bg-ember-500 text-ink-950 transition-[opacity,box-shadow] duration-300 hover:shadow-[0_0_28px_rgba(244,87,13,0.45)] disabled:opacity-60 sm:h-12 sm:w-auto sm:pl-6 sm:pr-5"
+                >
+                  <span
+                    aria-hidden
+                    className="absolute inset-0 -z-10 translate-y-full bg-gradient-to-t from-ember-300 via-ember-200 to-white-hot transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/throw:translate-y-0 group-focus-visible/throw:translate-y-0"
+                  />
+                  <span aria-hidden className="hidden font-display text-[0.98rem] font-semibold tracking-[-0.01em] sm:inline">
+                    {status === "sending" ? "Burning" : "Throw it in"}
+                  </span>
+                  <span aria-hidden className="arrow-float grid place-items-center group-hover/throw:[animation-play-state:paused]">
+                    <Arrow
+                      dir="down"
+                      className="h-[1.15rem] w-[1.15rem] transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/throw:translate-y-[3px]"
+                    />
+                  </span>
+                </button>
+              </form>
+
+              {/* Who it's from: opens once there's an idea, so the furnace stays one line until then. */}
+              <m.div
+                initial={false}
+                animate={idea || name || email || status === "sending" || status === "failed" ? { height: "auto", opacity: 1 } : { height: 0, opacity: 0 }}
+                transition={{ duration: 0.45, ease: EASE }}
+                className="overflow-hidden"
+              >
+                <div className="grid gap-2 pt-3 sm:grid-cols-2">
+                  <label htmlFor="from-name" className="sr-only">
+                    Your name
+                  </label>
+                  <input
+                    id="from-name"
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    placeholder="Your name"
+                    maxLength={80}
+                    autoComplete="name"
+                    form="idea-form"
+                    className="border border-cream/15 bg-ink-950/70 px-5 py-2.5 text-[0.95rem] text-cream backdrop-blur-md transition-colors placeholder:text-cream-faint focus:border-cream/45"
+                    style={{ borderRadius: 9999, outline: "none" }}
+                  />
+                  <label htmlFor="from-email" className="sr-only">
+                    Your email, so I can reply
+                  </label>
+                  <input
+                    ref={emailRef}
+                    id="from-email"
+                    type="email"
+                    value={email}
+                    onChange={(e) => {
+                      setEmail(e.target.value);
+                      if (status === "failed") setStatus("idle");
+                    }}
+                    placeholder="Your email, so I can reply"
+                    maxLength={120}
+                    autoComplete="email"
+                    inputMode="email"
+                    form="idea-form"
+                    className="border border-cream/15 bg-ink-950/70 px-5 py-2.5 text-[0.95rem] text-cream backdrop-blur-md transition-colors placeholder:text-cream-faint focus:border-cream/45"
+                    style={{ borderRadius: 9999, outline: "none" }}
+                  />
+                </div>
+                {/* Honeypot: hidden from people, irresistible to bots. */}
+                <input
+                  aria-hidden
+                  tabIndex={-1}
+                  value={trap}
+                  onChange={(e) => setTrap(e.target.value)}
+                  autoComplete="off"
+                  name="website"
+                  className="absolute -left-[9999px] h-0 w-0 opacity-0"
+                />
+              </m.div>
             </m.div>
 
-            {/* The letters falling into the fire */}
-            {burning ? (
-              <div aria-hidden className="pointer-events-none absolute inset-x-0 top-1/2 flex -translate-y-1/2 justify-center overflow-visible px-12">
-                <span className="whitespace-pre text-[1.1rem] text-cream">
-                  {burning.map((l, i) => (
-                    <m.span
-                      key={i}
-                      className="inline-block"
-                      initial={{ y: 0, opacity: 1, rotate: 0, color: "#f3efe8" }}
-                      animate={{
-                        y: l.y,
-                        x: l.x,
-                        rotate: l.r,
+            {/* The envelope: the note slides in, the flap folds shut, and it drops,
+                heating as it falls, into the fire. */}
+            {envelope ? (
+              <m.div
+                aria-hidden
+                className="pointer-events-none absolute left-1/2 top-0 -ml-8 h-16 w-16"
+                initial={{ opacity: 0, scale: 0.4, y: -4, rotate: 0, color: "#f3efe8" }}
+                animate={
+                  envelope.stage === "seal"
+                    ? { opacity: 1, scale: 1, y: 0, rotate: 0, color: "#f3efe8" }
+                    : {
                         opacity: [1, 1, 0],
+                        scale: 0.55,
+                        y: envelope.drop,
+                        rotate: 18,
                         color: ["#f3efe8", "#ffb07a", "#f4570d"],
-                      }}
-                      transition={{ duration: 1, delay: i * 0.012, ease: [0.55, 0, 0.8, 0.4] }}
-                    >
-                      {l.ch}
-                    </m.span>
-                  ))}
-                </span>
-              </div>
+                      }
+                }
+                transition={
+                  envelope.stage === "seal"
+                    ? { duration: 0.4, delay: 0.2, ease: EASE }
+                    : { duration: FALL / 1000, ease: [0.55, 0, 0.85, 0.35] }
+                }
+                style={{ filter: "drop-shadow(0 0 14px rgba(244,87,13,0.55))" }}
+              >
+                <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinejoin="round" className="h-full w-full overflow-visible">
+                  <m.rect
+                    x={16}
+                    width={32}
+                    height={26}
+                    rx={2}
+                    className="fill-ink-850"
+                    initial={{ y: -14 }}
+                    animate={{ y: 14 }}
+                    transition={{ duration: 0.35, delay: 0.4, ease: EASE }}
+                  />
+                  <rect x={6} y={22} width={52} height={34} rx={3} className="fill-ink-900" />
+                  <path d="M6 56 L26 38 M58 56 L38 38" strokeWidth={1.6} opacity={0.6} />
+                  <m.path
+                    className="fill-ink-850"
+                    initial={{ d: FLAP_OPEN }}
+                    animate={{ d: FLAP_SHUT }}
+                    transition={{ duration: 0.3, delay: 0.75, ease: EASE }}
+                  />
+                </svg>
+              </m.div>
             ) : null}
 
             <p aria-live="polite" className="index-label mt-4 min-h-5 text-cream-dim">
@@ -394,9 +443,9 @@ export function Footer({ site }: { site: Pick<Profile, "name" | "email" | "locat
                 href={s.href}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="index-label tap u-draw text-cream-dim hover:text-cream"
+                className="group/arrow index-label tap gap-2 text-cream-dim hover:text-cream"
               >
-                {s.label} ↗
+                <span className="u-draw">{s.label}</span> <Arrow dir="out" className="transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/arrow:translate-x-0.5 group-hover/arrow:-translate-y-0.5 group-focus-visible/arrow:translate-x-0.5 group-focus-visible/arrow:-translate-y-0.5" />
               </a>
             ))}
           </div>
