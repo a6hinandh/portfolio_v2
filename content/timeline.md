@@ -11,11 +11,11 @@ entries:
   - React
   - Supabase
   - Python
-- period: Jul 2026 — Sep 2026
+- period: Jul 2026 — Oct 2026
   title: Web Design Intern
   org: Mavens Radiant Technologies
   kind: role
-  summary: A two-month remote internship on the website development team, building and fixing features for web and SaaS products.
+  summary: A three-month remote internship on the website development team, building and fixing features for web and SaaS products.
 - period: May 2026 - July 2026
   title: From Prototypes to Products
   org: Independent
