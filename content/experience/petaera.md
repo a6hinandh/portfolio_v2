@@ -1,27 +1,24 @@
 ---
-role: Web Dev Intern
+role: Software Development Intern
 org: Petaera Technologies LLP
-period: Oct 2025 — present
-date: 2025-10
+period: Nov 2025 — present
+date: 2025-11
 stack:
 - TypeScript
 - React
 - Next.js
-- Tailwind CSS
 - Supabase
+- PostgreSQL
 - Python
 - FastAPI
 - Twilio
 - Razorpay
 - OpenCV
-- PostgreSQL
-- Git
 ---
 
-- Contributed to multiple flagship enterprise products, delivering production-ready features and enhancements.
-- Developed and integrated email automation and notification services.
-- Built reminder and workflow automation systems.
-- Implemented WhatsApp messaging integration using Twilio.
-- Integrated Razorpay payment workflows and related backend services.
-- Improved application UI/UX through feature development and interface enhancements.
-- Participated in an internal R&D project exploring cost-effective real-time vehicle number plate detection from video streams using computer vision.
+- Joined as a Web Development Intern and was promoted to Software Development Intern in September 2026, for a one-year term.
+- Ship production features across the frontend, APIs and database for the company's two products, PetaLog and PracMind.
+- Built email notification, reminder and workflow automation services.
+- Integrated WhatsApp messaging with Twilio, and Razorpay payment workflows with their backend services.
+- Improved the products' UI/UX through feature work and interface changes.
+- Contributed to internal R&D on cost-efficient, real-time vehicle number plate detection from video streams with computer vision.

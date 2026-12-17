@@ -1,6 +1,21 @@
 ---
 # The heat record on the home page. Newest first. kind: education | role | milestone
 entries:
+- period: Sep 2026 — present
+  title: Promoted to Software Development Intern
+  org: Petaera Technologies LLP
+  kind: role
+  summary: After ten months as a web development intern, moved into a one-year software development role across the frontend, backend, APIs and databases of PetaLog and PracMind.
+  stack:
+  - TypeScript
+  - React
+  - Supabase
+  - Python
+- period: Jul 2026 — Sep 2026
+  title: Web Design Intern
+  org: Mavens Radiant Technologies
+  kind: role
+  summary: A two-month remote internship on the website development team, building and fixing features for web and SaaS products.
 - period: May 2026 - July 2026
   title: From Prototypes to Products
   org: Independent
@@ -11,11 +26,11 @@ entries:
   org: Lumora UI/UX Hackathon
   kind: milestone
   summary: Earned my first hackathon win after a series of builds and competitions, creating a working product under a 24-hour deadline.
-- period: Oct 2025 — present
-  title: Web Developer Intern
+- period: Nov 2025 — Aug 2026
+  title: Web Development Intern
   org: Petaera Technologies LLP
   kind: role
-  summary: Moved from personal projects to real product engineering, contributing production features, integrations, backend services, and UI improvements across multiple products.
+  summary: Moved from personal projects to real product engineering, contributing production features, integrations, backend services, and UI improvements to PetaLog and PracMind.
   stack:
   - TypeScript
   - React

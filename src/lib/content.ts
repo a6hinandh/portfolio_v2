@@ -390,7 +390,9 @@ export const getExperience = cache((): Experience[] =>
         .filter((l): l is string => Boolean(l));
       return { ...parse(experienceSchema, data, file), slug, points, media: media("experience", slug) };
     })
-    .sort(newestFirst),
+    .sort(newestFirst)
+    // A role still running reads first, however long ago it began.
+    .sort((a, b) => Number(/present/i.test(b.period)) - Number(/present/i.test(a.period))),
 );
 
 // ---------------------------------------------------------------------------

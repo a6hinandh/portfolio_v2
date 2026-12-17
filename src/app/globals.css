@@ -576,4 +576,32 @@ body {
     text-decoration: none !important;
     background-image: none !important;
   }
+  /* Scroll-in animations never run on paper: show every entry as it rests. */
+  .resume-doc * {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  .resume-doc {
+    font-size: 0.8em;
+  }
+  .resume-doc .print-skip {
+    display: none !important;
+  }
+  .resume-doc h2,
+  .resume-doc h3 {
+    break-after: avoid;
+  }
+  .resume-doc section > div > * {
+    break-inside: avoid;
+  }
+  .resume-doc p,
+  .resume-doc li {
+    line-height: 1.45 !important;
+  }
+  .resume-doc ul {
+    margin-top: 0.25rem;
+  }
+  .resume-doc ul > li + li {
+    margin-top: 0.15rem !important;
+  }
 }
