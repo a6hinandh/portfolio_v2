@@ -125,7 +125,11 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
                   Source ↗
                 </a>
               ) : null}
-              {event ? (
+              {event?.body ? (
+                <Link href={`/hallmarks/${event.slug}`} className="index-label tap text-cream-faint hover:text-cream">
+                  Built at {event.org} · {event.title} →
+                </Link>
+              ) : event ? (
                 <span className="index-label tap text-cream-faint">
                   Built at {event.org} · {event.title}
                 </span>

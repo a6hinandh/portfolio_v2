@@ -308,18 +308,24 @@ const achievementSchema = z.object({
   summary: z.string(),
   project: optionalText,
   link: optionalUrl,
+  team: optionalText,
+  place: optionalText,
   teams: z.preprocess((v) => (v === null || v === "" ? undefined : v), z.coerce.number().int().optional()),
   order: z.number().optional(),
 });
 
-export type Achievement = z.infer<typeof achievementSchema> & { slug: string; code: string; media: Media };
+export type Achievement = z.infer<typeof achievementSchema> & { slug: string; code: string; media: Media; body: string | null };
 
 export const getAchievements = cache((): Achievement[] => {
-  const items = collection("achievements").map(({ slug, file }) => ({
-    ...parse(achievementSchema, read(file).data, file),
-    slug,
-    media: media("achievements", slug),
-  }));
+  const items = collection("achievements").map(({ slug, file }) => {
+    const { data, body } = read(file);
+    return {
+      ...parse(achievementSchema, data, file),
+      slug,
+      body: hasWriting(body) ? cleanBody(body) : null,
+      media: media("achievements", slug),
+    };
+  });
   // Explicit `order` first (lowest first), then everything else newest first.
   items.sort((a, b) => {
     if (a.order !== undefined && b.order !== undefined) return a.order - b.order;
@@ -329,6 +335,9 @@ export const getAchievements = cache((): Achievement[] => {
   });
   return items.map((a, i) => ({ ...a, code: `BYD-${String(i + 1).padStart(2, "0")}` }));
 });
+
+/** Achievements with a write-up get a page at /hallmarks/<slug>. */
+export const getWrittenAchievements = () => getAchievements().filter((a) => a.body);
 
 // ---------------------------------------------------------------------------
 // Experience

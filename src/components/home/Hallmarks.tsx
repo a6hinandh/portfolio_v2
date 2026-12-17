@@ -1,6 +1,7 @@
 "use client";
 
 import { useId, useRef } from "react";
+import Link from "next/link";
 import { m, useReducedMotion } from "framer-motion";
 import { strikeAt } from "@/components/forge/Sparks";
 import type { Achievement } from "@/lib/content";
@@ -67,11 +68,24 @@ function Hallmark({ entry, index }: { entry: Achievement; index: number }) {
         viewport={{ once: true }}
         transition={{ duration: 0.6, delay: index * 0.12 + 0.35 }}
       >
-        <h3 className="mt-6 font-display text-[1.05rem] font-semibold tracking-tight text-cream">{entry.title}</h3>
+        <h3 className="mt-6 font-display text-[1.05rem] font-semibold tracking-tight text-cream">
+          {entry.body ? (
+            <Link href={`/hallmarks/${entry.slug}`} className="u-draw hover:text-white-hot">
+              {entry.title}
+            </Link>
+          ) : (
+            entry.title
+          )}
+        </h3>
         <p className="index-label mt-1.5 text-cream-faint">
           {entry.org} · {entry.period}
         </p>
         <p className="mt-3 text-[0.9rem] leading-relaxed text-cream-dim">{entry.summary}</p>
+        {entry.body ? (
+          <Link href={`/hallmarks/${entry.slug}`} className="index-label tap mt-2 gap-2 text-ember-400 hover:text-ember-300">
+            The story <span aria-hidden>→</span>
+          </Link>
+        ) : null}
       </m.div>
     </li>
   );

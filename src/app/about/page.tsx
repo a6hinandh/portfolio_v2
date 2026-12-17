@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { Metadata } from "next";
 import Image from "next/image";
 import { PageHero } from "@/components/forge/PageHero";
@@ -151,18 +152,29 @@ export default function AboutPage() {
             <ul className="columns-2 gap-3 md:columns-3 lg:columns-4 [&>li]:mb-3">
               {wall.map(({ src, a }, i) => (
                 <Reveal key={src} as="li" delay={Math.min(i * 0.04, 0.3)} className="break-inside-avoid">
-                  <figure className="group/photo relative overflow-hidden rounded-md bg-ink-900">
-                    {/* eslint-disable-next-line @next/next/no-img-element -- arbitrary sizes, unknown dimensions */}
-                    <img
-                      src={src}
-                      alt={`${a.title}, ${a.org}`}
-                      loading="lazy"
-                      className="w-full grayscale-[0.5] transition-[filter,transform] duration-700 group-hover/photo:scale-[1.03] group-hover/photo:grayscale-0"
-                    />
-                    <figcaption className="index-label absolute inset-x-0 bottom-0 bg-gradient-to-t from-ink-950/90 to-transparent p-3 pt-10 text-cream-dim">
-                      {a.org} · {a.period}
-                    </figcaption>
-                  </figure>
+                  {(() => {
+                    const photo = (
+                      <figure className="group/photo relative overflow-hidden rounded-md bg-ink-900">
+                        {/* eslint-disable-next-line @next/next/no-img-element -- arbitrary sizes, unknown dimensions */}
+                        <img
+                          src={src}
+                          alt={`${a.title}, ${a.org}`}
+                          loading="lazy"
+                          className="w-full grayscale-[0.5] transition-[filter,transform] duration-700 group-hover/photo:scale-[1.03] group-hover/photo:grayscale-0"
+                        />
+                        <figcaption className="index-label absolute inset-x-0 bottom-0 bg-gradient-to-t from-ink-950/90 to-transparent p-3 pt-10 text-cream-dim">
+                          {a.org} · {a.period}
+                        </figcaption>
+                      </figure>
+                    );
+                    return a.body ? (
+                      <Link href={`/hallmarks/${a.slug}`} aria-label={`${a.org}: the story`} className="block">
+                        {photo}
+                      </Link>
+                    ) : (
+                      photo
+                    );
+                  })()}
                 </Reveal>
               ))}
             </ul>
