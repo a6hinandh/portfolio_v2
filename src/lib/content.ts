@@ -320,12 +320,14 @@ export type Achievement = z.infer<typeof achievementSchema> & {
   slug: string;
   code: string;
   media: Media;
-  /** Product screenshots (files named screen-*), kept apart from event photos. */
+  /** Product screenshots, kept apart from event photos: phone captures (screen-*) and wide captures (shot-*). */
   screens: string[];
+  shots: string[];
   body: string | null;
 };
 
 const isScreen = (src: string) => /\/screen-[^/]*$/.test(src);
+const isShot = (src: string) => /\/shot-[^/]*$/.test(src);
 
 export const getAchievements = cache((): Achievement[] => {
   const items = collection("achievements").map(({ slug, file }) => {
@@ -348,10 +350,10 @@ export const getAchievements = cache((): Achievement[] => {
 });
 
 function splitScreens(m: Media) {
-  // media() falls back to the first image as the cover; never let a screen be it.
+  // media() falls back to the first image as the cover; never let a screenshot be it.
   const all = [m.cover, ...m.gallery].filter((src): src is string => Boolean(src));
-  const photos = all.filter((src) => !isScreen(src));
-  return { media: { ...m, cover: photos[0], gallery: photos.slice(1) }, screens: all.filter(isScreen) };
+  const photos = all.filter((src) => !isScreen(src) && !isShot(src));
+  return { media: { ...m, cover: photos[0], gallery: photos.slice(1) }, screens: all.filter(isScreen), shots: all.filter(isShot) };
 }
 
 /** Achievements with a write-up get a page at /hallmarks/<slug>. */

@@ -6,14 +6,15 @@ period: Feb 2026
 date: 2026-02
 mark: 1ST
 summary: First prize at a 24-hour UI/UX hackathon, my first offline hackathon and my first win, for Nest, a drug-awareness app for children designed around its audience rather than around showing off.
-team: NHA13
+team: NHA13 · 3 people
+place: MACE, Kothamangalam
 product: Nest
 live: https://lumora-app-iota.vercel.app
 order: 3
 ---
 ## The hackathon
 
-Lumora was a UI/UX hackathon, and a bit different from the usual kind. Getting in was a design round: every team was given a website to design and submit, and the ones whose designs held up were shortlisted for the offline round. We made the cut and went in as team NHA13. It was my first offline hackathon.
+Lumora was a UI/UX hackathon, and a bit different from the usual kind. Getting in was a design round: every team was given a website to design and submit, and the ones whose designs held up were shortlisted for the offline round. We made the cut and went in as team NHA13. It was my first offline hackathon, hosted by GDG MACE.
 
 On the day we were handed a set of topics and 24 hours. We picked drug awareness for children.
 
@@ -35,6 +36,6 @@ The one rule our team kept coming back to: design for the people it's for, not t
 
 ## The result
 
-We won first prize. My first hackathon win, and still one of the lessons I lean on most: the best design is the one that works for its audience.
+We won first prize and ₹25,000. My first hackathon win, and still one of the lessons I lean on most: the best design is the one that works for its audience.
 
 *The screenshots are from the deployed app on a phone-sized screen, with a placeholder name in place of a child's.*
