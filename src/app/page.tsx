@@ -51,9 +51,9 @@ export default async function Home() {
             href="/work"
             hrefLabel={`All ${ledger.length} builds`}
           />
-          <div className="grid gap-4 sm:grid-cols-2 md:gap-5 lg:grid-cols-3">
+          <div className="grid gap-4 md:grid-cols-2 md:gap-5">
             {featured.map((entry, i) => (
-              <Reveal key={entry.code} delay={(i % 3) * 0.06}>
+              <Reveal key={entry.code} delay={(i % 2) * 0.08}>
                 <FeaturedCard entry={entry} />
               </Reveal>
             ))}

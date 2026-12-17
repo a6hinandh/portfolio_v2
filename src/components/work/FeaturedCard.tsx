@@ -37,9 +37,6 @@ export function FeaturedCard({ entry }: { entry: ProjectCard }) {
       <p className="relative mt-3 text-[0.925rem] leading-relaxed text-cream-dim">{entry.summary}</p>
 
       <div className="relative mt-auto pt-6">
-        {entry.hallmark ? (
-          <span className="index-label mb-4 inline-block rounded-sm border border-ember-600/50 px-2 py-0.5 text-ember-300">{entry.hallmark}</span>
-        ) : null}
         <p className="font-mono text-[0.72rem] leading-relaxed text-cream-faint">{entry.stack.slice(0, 5).join(" · ")}</p>
         <span className="index-label mt-3 flex items-center gap-2 text-cream-dim transition-colors group-hover/card:text-ember-400">
           {cta}
