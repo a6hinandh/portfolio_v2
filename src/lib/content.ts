@@ -310,11 +310,22 @@ const achievementSchema = z.object({
   link: optionalUrl,
   team: optionalText,
   place: optionalText,
+  product: optionalText,
+  live: optionalUrl,
   teams: z.preprocess((v) => (v === null || v === "" ? undefined : v), z.coerce.number().int().optional()),
   order: z.number().optional(),
 });
 
-export type Achievement = z.infer<typeof achievementSchema> & { slug: string; code: string; media: Media; body: string | null };
+export type Achievement = z.infer<typeof achievementSchema> & {
+  slug: string;
+  code: string;
+  media: Media;
+  /** Product screenshots (files named screen-*), kept apart from event photos. */
+  screens: string[];
+  body: string | null;
+};
+
+const isScreen = (src: string) => /\/screen-[^/]*$/.test(src);
 
 export const getAchievements = cache((): Achievement[] => {
   const items = collection("achievements").map(({ slug, file }) => {
@@ -323,7 +334,7 @@ export const getAchievements = cache((): Achievement[] => {
       ...parse(achievementSchema, data, file),
       slug,
       body: hasWriting(body) ? cleanBody(body) : null,
-      media: media("achievements", slug),
+      ...splitScreens(media("achievements", slug)),
     };
   });
   // Explicit `order` first (lowest first), then everything else newest first.
@@ -335,6 +346,13 @@ export const getAchievements = cache((): Achievement[] => {
   });
   return items.map((a, i) => ({ ...a, code: `BYD-${String(i + 1).padStart(2, "0")}` }));
 });
+
+function splitScreens(m: Media) {
+  // media() falls back to the first image as the cover; never let a screen be it.
+  const all = [m.cover, ...m.gallery].filter((src): src is string => Boolean(src));
+  const photos = all.filter((src) => !isScreen(src));
+  return { media: { ...m, cover: photos[0], gallery: photos.slice(1) }, screens: all.filter(isScreen) };
+}
 
 /** Achievements with a write-up get a page at /hallmarks/<slug>. */
 export const getWrittenAchievements = () => getAchievements().filter((a) => a.body);
