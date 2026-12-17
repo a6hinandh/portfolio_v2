@@ -12,8 +12,12 @@ import type { Profile } from "@/lib/content";
 type Ember = { ch: string; x: number; y: number; r: number };
 type Status = "idle" | "sending" | "sent" | "failed";
 
-/** The contact service (portfolio_a6hinandh_contact): emails each message to me. */
-const CONTACT_URL = process.env.NEXT_PUBLIC_CONTACT_URL ?? "https://portfolio-a6hinandh-contact.onrender.com";
+/**
+ * Messages go out through EmailJS, straight from the visitor's browser, so there
+ * is no server to keep awake. (Render's free plan blocks outgoing mail, which is
+ * why the old Express contact service can't send.) These IDs are public by design.
+ */
+const EMAILJS = { service: "service_ihmcgbi", template: "template_xu0i83e", publicKey: "UXxxfoSmDyuo1D3z-" };
 
 const EXAMPLES = [
   "a tool that turns lecture notes into flashcards",
@@ -25,7 +29,7 @@ const EXAMPLES = [
 /**
  * The furnace. Everything on the site came out of here, and this is where a
  * new idea goes in: type it, say who you are, throw it in, and it arrives in my
- * inbox through the contact service. If that fails, the address is right there.
+ * inbox. If sending fails, the address is right there.
  */
 export function Footer({ site }: { site: Pick<Profile, "name" | "email" | "location" | "version" | "socials"> }) {
   const reduce = useReducedMotion();
@@ -44,24 +48,6 @@ export function Footer({ site }: { site: Pick<Profile, "name" | "email" | "locat
   const furnaceRef = useRef<HTMLDivElement>(null);
   const copyRef = useRef<HTMLButtonElement>(null);
   const emailRef = useRef<HTMLInputElement>(null);
-  const woke = useRef(false);
-
-  // The service sleeps when idle; wake it as soon as someone comes near the furnace.
-  useEffect(() => {
-    const el = formRef.current;
-    if (!el) return;
-    const io = new IntersectionObserver(
-      ([entry]) => {
-        if (!entry.isIntersecting || woke.current) return;
-        woke.current = true;
-        fetch(CONTACT_URL, { mode: "no-cors" }).catch(() => {});
-        io.disconnect();
-      },
-      { rootMargin: "600px 0px" },
-    );
-    io.observe(el);
-    return () => io.disconnect();
-  }, []);
 
   // A typed-out placeholder, so the field shows what kind of thing belongs in it.
   useEffect(() => {
@@ -121,11 +107,16 @@ export function Footer({ site }: { site: Pick<Profile, "name" | "email" | "locat
     // A filled honeypot means a bot: play the animation, send nothing.
     const request = trap
       ? Promise.resolve(true)
-      : fetch(`${CONTACT_URL}/api/contact`, {
+      : fetch("https://api.emailjs.com/api/v1.0/email/send", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ name: name.trim() || "Someone from the portfolio", email: from, message: text }),
-          signal: AbortSignal.timeout(75_000),
+          body: JSON.stringify({
+            service_id: EMAILJS.service,
+            template_id: EMAILJS.template,
+            user_id: EMAILJS.publicKey,
+            template_params: { name: name.trim() || "Someone from the portfolio", email: from, message: text },
+          }),
+          signal: AbortSignal.timeout(20_000),
         })
           .then((r) => r.ok)
           .catch(() => false);
