@@ -11,6 +11,7 @@ import { SectionHead } from "@/components/forge/SectionHead";
 import { FeaturedCard } from "@/components/work/FeaturedCard";
 import { MaskReveal, Reveal } from "@/components/motion";
 import { featuredFirst, getAchievements, getProfile, getProjects, getSkills, getTimeline, toCard } from "@/lib/content";
+import { Arrow } from "@/components/Arrow";
 
 export default async function Home() {
   const site = getProfile();
@@ -102,13 +103,13 @@ export default async function Home() {
       ) : null}
 
       {/* 04 — The tool wall ---------------------------------------------- */}
-      <section data-stage="Tools" className="section-y relative">
+      <section id="tools" data-stage="Tools" className="section-y relative scroll-mt-16">
         <div className="rail">
           <SectionHead
             code="04 · The tool wall"
             title="Picked up"
             hot="by building"
-            aside="Every tool here was learned on a real build. The meter shows how many builds it went into."
+            aside="Every tool here was learned on a real build. The meter shows how many builds it went into; open a tool to see them."
           />
           <ToolWall groups={skillGroups} />
         </div>
@@ -149,9 +150,7 @@ export default async function Home() {
             <Reveal delay={0.15}>
               <Link href="/about" className="group/link index-label tap mt-6 gap-2 text-cream-dim hover:text-cream">
                 <span className="u-draw pb-1">The longer story</span>
-                <span aria-hidden className="text-ember-500 transition-transform duration-300 group-hover/link:translate-x-1">
-                  →
-                </span>
+                <Arrow className="text-ember-500 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/link:translate-x-1" />
               </Link>
             </Reveal>
           </div>

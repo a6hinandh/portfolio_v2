@@ -22,6 +22,12 @@ function labelFor(pathname: string) {
   if (LABELS[path]) return LABELS[path];
   // A case study: "/work/climorae" → "Climorae".
   const last = path.split("/").filter(Boolean).pop() ?? "";
+  // A tool page: the link the visitor clicked carries the tool's real name.
+  if (path.startsWith("/tools/")) {
+    const a = document.querySelector<HTMLAnchorElement>(`a[href="${path}"], a[href="${path}/"]`);
+    const name = a?.getAttribute("aria-label")?.split(":")[0] ?? a?.firstChild?.textContent;
+    if (name) return name.trim();
+  }
   return last.replace(/-/g, " ").replace(/\b\w/g,(c) => c.toUpperCase());
 }
 

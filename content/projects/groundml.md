@@ -7,7 +7,7 @@ summary: Multi-agent AutoML that tests its plans on real data before trusting th
 stack:
 - Python
 - FastAPI
-- Gemini
+- Google Gemini
 - LightGBM
 - Polars
 - Next.js

@@ -1,146 +1,36 @@
 ---
-# The tool wall. `builds` = how many of your projects used it (drives the heat meter).
+# The tool wall and the resume's skills section.
+#
+# `tools`: shown on the home page's tool wall. Each must appear in at least one
+#   project's `stack`, and every project stack item must be listed under some
+#   group, or the build stops and names it. The build counts and the
+#   /tools/<name>/ pages are worked out from the projects, so nothing here
+#   needs a number.
+# `extra`: shown on the resume only: practices, and tools no listed project
+#   uses yet.
 groups:
 - label: Languages
-  skills:
-  - name: Python
-    builds: 8
-  - name: JavaScript
-    builds: 6
-  - name: TypeScript
-    builds: 2
-  - name: Kotlin
-    builds: 1
-  - name: Dart
-    builds: 1
+  tools: [Python, TypeScript, JavaScript, Kotlin, Dart]
 - label: AI & ML
-  skills:
-  - name: Google Gemini
-    builds: 6
-  - name: Prompt Engineering
-    builds: 4
-  - name: Computer Vision
-    builds: 3
-  - name: RAG Pipelines
-    builds: 2
-  - name: Hugging Face
-    builds: 2
-  - name: Speech Recognition
-    builds: 2
-  - name: Semantic Search
-    builds: 2
-  - name: LangChain
-    builds: 1
-  - name: PyTorch
-    builds: 1
-  - name: TensorFlow Lite
-    builds: 1
-  - name: OpenCV
-    builds: 1
-  - name: Google OR-Tools
-    builds: 1
+  tools: [Google Gemini, PyTorch, scikit-learn, LightGBM, SHAP, TensorFlow Lite, ONNX Runtime, OpenCV, Tesseract OCR, Google Cloud Vision, Vosk, Sarvam AI, Google OR-Tools, PennyLane]
+  extra: [Prompt Engineering, RAG Pipelines, Computer Vision, Speech Recognition, Semantic Search, Hugging Face, LangChain]
 - label: Frontend
-  skills:
-  - name: React
-    builds: 8
-  - name: Tailwind CSS
-    builds: 8
-  - name: Framer Motion
-    builds: 4
-  - name: GSAP
-    builds: 2
-  - name: Three.js
-    builds: 1
-  - name: Next.js
-    builds: 1
-  - name: Flutter
-    builds: 1
-  - name: Jetpack Compose
-    builds: 1
+  tools: [React, Next.js, Tailwind CSS, Vite, Recharts, Leaflet, Streamlit]
+  extra: [Framer Motion, GSAP, Three.js]
+- label: Mobile & desktop
+  tools: [Flutter, React Native, Expo, Jetpack Compose, Tauri]
+  extra: [CameraX, Room Database]
 - label: Backend
-  skills:
-  - name: REST APIs
-    builds: 9
-  - name: FastAPI
-    builds: 7
-  - name: Node.js
-    builds: 1
-  - name: Express
-    builds: 1
-  - name: WebSockets
-    builds: 2
-  - name: Real-time Systems
-    builds: 2
-  - name: Scheduled Jobs
-    builds: 2
+  tools: [FastAPI, Node.js, Express]
+  extra: [REST APIs, WebSockets, Real-time Systems, Scheduled Jobs]
 - label: Data & Storage
-  skills:
-  - name: Supabase
-    builds: 4
-  - name: Firebase
-    builds: 2
-  - name: Neo4j
-    builds: 2
-  - name: Vector Databases
-    builds: 2
-  - name: Pinecone
-    builds: 1
-  - name: FAISS
-    builds: 1
-  - name: PostgreSQL
-    builds: 1
-  - name: MongoDB
-    builds: 1
-  - name: Room Database
-    builds: 1
-- label: Mobile
-  skills:
-  - name: Android Development
-    builds: 1
-  - name: Flutter
-    builds: 1
-  - name: Jetpack Compose
-    builds: 1
-  - name: CameraX
-    builds: 1
-  - name: Location Services
-    builds: 1
+  tools: [Supabase, PostgreSQL, MongoDB, Firebase, Neo4j, SQLite, SQLCipher, FAISS, Pinecone]
+  extra: [Vector Databases]
+- label: Numerics
+  tools: [NumPy, SciPy, Numba, Polars]
 - label: Infrastructure & Tools
-  skills:
-  - name: Docker
-    builds: 4
-  - name: GitHub Actions
-    builds: 3
-  - name: CI/CD
-    builds: 2
-  - name: Playwright
-    builds: 2
-  - name: Pytest
-    builds: 2
-  - name: Render
-    builds: 3
-  - name: Prometheus
-    builds: 1
-  - name: OpenTelemetry
-    builds: 1
+  tools: [Docker, Prometheus, OpenTelemetry]
+  extra: [GitHub Actions, CI/CD, Playwright, Pytest, Render]
 - label: Engineering
-  skills:
-  - name: Constraint Programming
-    builds: 2
-  - name: Optimization Algorithms
-    builds: 2
-  - name: Rate Limiting
-    builds: 2
-  - name: Data Visualization
-    builds: 2
-  - name: Authentication
-    builds: 2
-  - name: Observability
-    builds: 1
-  - name: Serverless Architecture
-    builds: 1
-  - name: Role-based Access Control
-    builds: 1
-  - name: Fault Tolerance
-    builds: 1
+  extra: [Constraint Programming, Optimization Algorithms, Rate Limiting, Authentication, Role-based Access Control, Observability, Fault Tolerance, Data Visualization]
 ---

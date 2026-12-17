@@ -150,15 +150,51 @@ const skillsSchema = z.object({
   groups: z.array(
     z.object({
       label: z.string(),
-      skills: z.array(z.object({ name: z.string(), builds: z.number().int().min(0) })),
+      tools: z.array(z.string()).default([]),
+      extra: z.array(z.string()).default([]),
     }),
   ),
 });
-export type SkillGroup = z.infer<typeof skillsSchema>["groups"][number];
+
+/** "Tailwind CSS" → "tailwind-css", "Next.js" → "next-js". */
+export const toolSlug = (name: string) =>
+  name
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+
+export type Tool = { name: string; slug: string; group: string; projects: string[] };
+export type SkillGroup = { label: string; tools: Tool[]; extra: string[] };
+
+/**
+ * The tool wall, counted from the projects: a tool's builds are the projects
+ * whose `stack` lists it. Fails the build when the two disagree, so the wall
+ * can't drift from the work.
+ */
 export const getSkills = cache((): SkillGroup[] => {
   const file = path.join(CONTENT, "skills.md");
-  return parse(skillsSchema, read(file).data, file).groups;
+  const { groups } = parse(skillsSchema, read(file).data, file);
+  const projects = getProjects();
+  const listed = new Set(groups.flatMap((g) => g.tools));
+  const missing = Array.from(new Set(projects.flatMap((p) => p.stack))).filter((t) => !listed.has(t));
+  if (missing.length) throw new Error(`content/skills.md: add these project tools to a group's \`tools\`: ${missing.join(", ")}`);
+  const out = groups.map((g) => ({
+    label: g.label,
+    extra: g.extra,
+    tools: g.tools.map((name) => ({
+      name,
+      slug: toolSlug(name),
+      group: g.label,
+      projects: projects.filter((p) => p.stack.includes(name)).map((p) => p.slug),
+    })),
+  }));
+  const unused = out.flatMap((g) => g.tools).filter((t) => !t.projects.length);
+  if (unused.length) throw new Error(`content/skills.md: no project uses ${unused.map((t) => t.name).join(", ")}; move to \`extra\``);
+  return out;
 });
+
+export const getTools = () => getSkills().flatMap((g) => g.tools);
+export const getTool = (slug: string) => getTools().find((t) => t.slug === slug);
 
 const principlesSchema = z.object({ principles: z.array(z.object({ title: z.string(), line: z.string() })) });
 export type Principle = z.infer<typeof principlesSchema>["principles"][number];

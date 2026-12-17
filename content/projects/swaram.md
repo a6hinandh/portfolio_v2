@@ -9,7 +9,7 @@ stack:
 - TypeScript
 - FastAPI
 - MongoDB
-- Gemini
+- Google Gemini
 - Sarvam AI
 repo: https://github.com/a6hinandh/Swaram
 role: Started and led the build. App structure, longitudinal vitals, the reporting module and the final UI

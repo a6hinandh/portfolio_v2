@@ -15,6 +15,7 @@ import {
   getProjects,
   getSkills,
 } from "@/lib/content";
+import { Arrow } from "@/components/Arrow";
 
 export function generateMetadata(): Metadata {
   const site = getProfile();
@@ -76,14 +77,14 @@ export default function ResumePage() {
                   className="absolute inset-0 origin-left scale-x-0 bg-ember-500/25 transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/dl:scale-x-100"
                 />
                 <span aria-hidden className="absolute inset-0 bg-ember-500/12" />
-                <span className="relative">Download PDF ↓</span>
+                <span className="relative inline-flex items-center gap-2">Download PDF <Arrow dir="down" className="transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/dl:translate-y-0.5" /></span>
               </a>
             ) : null}
             <Link
               href="/work"
-              className="index-label tap rounded-sm border border-ink-600 px-4 text-cream transition-colors duration-300 hover:border-ember-600/70"
+              className="group/arrow index-label tap gap-2 rounded-sm border border-ink-600 px-4 text-cream transition-colors duration-300 hover:border-ember-600/70"
             >
-              See the work instead →
+              See the work instead <Arrow className="transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/arrow:translate-x-1 group-focus-visible/arrow:translate-x-1" />
             </Link>
           </div>
         </Reveal>
@@ -172,7 +173,7 @@ export default function ResumePage() {
           {skillGroups.map((group) => (
             <p key={group.label} className="text-[0.9375rem] leading-relaxed">
               <span className="index-label mr-3 inline-block min-w-[9rem] align-top text-cream-faint print:text-neutral-500">{group.label}</span>
-              <span className="text-cream-dim print:text-neutral-800">{group.skills.map((skill) => skill.name).join(", ")}</span>
+              <span className="text-cream-dim print:text-neutral-800">{[...group.tools.map((t) => t.name), ...group.extra].join(", ")}</span>
             </p>
           ))}
         </div>

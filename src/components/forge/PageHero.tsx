@@ -15,11 +15,14 @@ export function PageHero({
   title,
   intro,
   children,
+  compact = false,
 }: {
   code: string;
   title: string;
   intro?: ReactNode;
   children?: ReactNode;
+  /** A smaller title, for names longer than one short word. */
+  compact?: boolean;
 }) {
   const word = title;
   return (
@@ -48,7 +51,7 @@ export function PageHero({
           {code}
         </m.p>
 
-        <h1 aria-label={title} className="font-stamp grid text-[clamp(4rem,1.5rem+10.5vw,11.5rem)] leading-[0.9] [&>span]:col-start-1 [&>span]:row-start-1">
+        <h1 aria-label={title} className={`font-stamp grid ${compact ? "text-[clamp(2.6rem,1rem+7vw,7.5rem)] [overflow-wrap:anywhere]" : "text-[clamp(4rem,1.5rem+10.5vw,11.5rem)]"} leading-[0.9] [&>span]:col-start-1 [&>span]:row-start-1`}>
           <span aria-hidden className="text-sketch">
             {word}
           </span>
