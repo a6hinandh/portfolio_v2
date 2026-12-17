@@ -76,7 +76,7 @@ export function Armory({ entries }: { entries: ProjectCard[] }) {
                 <span className="index-label text-cream-faint transition-colors group-hover/row:text-ember-500">
                   {e.code.replace("LDG-", "#")}
                 </span>
-                <span className="font-stamp truncate text-[clamp(1.35rem,1rem+1.5vw,2.15rem)] leading-none text-cream transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/row:translate-x-2">
+                <span className="font-stamp truncate pb-[0.14em] -mb-[0.14em] text-[clamp(1.35rem,1rem+1.5vw,2.15rem)] leading-none text-cream transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/row:translate-x-2">
                   {e.title}
                 </span>
                 <span className="index-label hidden text-cream-dim md:block">{e.type}</span>

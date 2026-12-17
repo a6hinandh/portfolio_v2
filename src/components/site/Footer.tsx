@@ -173,19 +173,14 @@ export function Footer({ site }: { site: Pick<Profile, "name" | "email" | "locat
 
   return (
     <footer id="contact" data-stage="Furnace" className="no-print relative isolate mt-auto overflow-hidden">
-      {/* The fire: a bed of heat along the whole bottom edge, brightest in a few
-          places along it, so it reads as a hearth rather than a spotlight. */}
+      {/* The fire: one long bed of heat along the bottom edge, hottest at the
+          base and cooling evenly into the dark above it. */}
       <div ref={furnaceRef} aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-[24rem] origin-bottom md:h-[30rem]">
         <div
           className="furnace-breathe h-full w-full origin-bottom"
           style={{
-            background: [
-              "radial-gradient(34% 55% at 10% 100%, rgba(255,176,122,0.4), rgba(244,87,13,0.22) 45%, transparent 80%)",
-              "radial-gradient(34% 62% at 36% 100%, rgba(255,176,122,0.45), rgba(244,87,13,0.24) 45%, transparent 80%)",
-              "radial-gradient(34% 62% at 64% 100%, rgba(255,176,122,0.45), rgba(244,87,13,0.24) 45%, transparent 80%)",
-              "radial-gradient(34% 55% at 90% 100%, rgba(255,176,122,0.4), rgba(244,87,13,0.22) 45%, transparent 80%)",
-              "linear-gradient(to top, rgba(255,214,170,0.4) 0, rgba(255,138,76,0.42) 2%, rgba(244,87,13,0.3) 14%, rgba(154,50,8,0.16) 38%, transparent 72%)",
-            ].join(", "),
+            background:
+              "linear-gradient(to top, rgba(255,220,180,0.7) 0%, rgba(255,150,90,0.6) 4%, rgba(244,87,13,0.42) 16%, rgba(154,50,8,0.22) 40%, rgba(58,18,3,0.08) 65%, transparent 90%)",
           }}
         />
       </div>
@@ -214,7 +209,7 @@ export function Footer({ site }: { site: Pick<Profile, "name" | "email" | "locat
             transition={{ staggerChildren: 0.12 }}
           >
             {["Every build here", "started as one sentence."].map((line, i) => (
-              <span key={line} className="block overflow-hidden pb-[0.08em]">
+              <span key={line} className="-mb-[0.1em] block overflow-hidden pb-[0.18em]">
                 <m.span
                   className={`block ${i === 1 ? "text-molten" : ""}`}
                   variants={{ hidden: { y: "105%" }, show: { y: "0%" } }}

@@ -150,6 +150,7 @@ const skillsSchema = z.object({
   groups: z.array(
     z.object({
       label: z.string(),
+      column: z.number().int().min(1).max(4).default(1),
       tools: z.array(z.string()).default([]),
       extra: z.array(z.string()).default([]),
     }),
@@ -164,7 +165,7 @@ export const toolSlug = (name: string) =>
     .replace(/^-|-$/g, "");
 
 export type Tool = { name: string; slug: string; group: string; projects: string[] };
-export type SkillGroup = { label: string; tools: Tool[]; extra: string[] };
+export type SkillGroup = { label: string; column: number; tools: Tool[]; extra: string[] };
 
 /**
  * The tool wall, counted from the projects: a tool's builds are the projects
@@ -180,6 +181,7 @@ export const getSkills = cache((): SkillGroup[] => {
   if (missing.length) throw new Error(`content/skills.md: add these project tools to a group's \`tools\`: ${missing.join(", ")}`);
   const out = groups.map((g) => ({
     label: g.label,
+    column: g.column,
     extra: g.extra,
     tools: g.tools.map((name) => ({
       name,

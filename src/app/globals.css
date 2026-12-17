@@ -161,6 +161,12 @@ body {
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
+  /* background-clip: text paints only inside the element's own box, and the
+     tight display line-heights put descenders (g, p, y) below it. Extra
+     padding widens the painted area; the matching negative margin keeps the
+     layout where it was. */
+  padding-block: 0.12em 0.22em;
+  margin-block: -0.12em -0.22em;
 }
 
 /* Finished metal: a brushed cream with a little light across the top. */
@@ -174,6 +180,12 @@ body {
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
+  /* background-clip: text paints only inside the element's own box, and the
+     tight display line-heights put descenders (g, p, y) below it. Extra
+     padding widens the painted area; the matching negative margin keeps the
+     layout where it was. */
+  padding-block: 0.12em 0.22em;
+  margin-block: -0.12em -0.22em;
 }
 
 @utility u-draw {
