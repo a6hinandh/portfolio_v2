@@ -1,7 +1,7 @@
 ---
 title: RakshakX
 code: LDG-11
-date: '2026'
+date: '2026-05'
 type: Hackathon
 summary: Privacy-preserving threat detection engine correlating local DNS interception, accessibility-driven session monitoring, and live call audio against on-device quantized transformer models.
 stack:
@@ -53,6 +53,6 @@ The hardest one was listening to calls. The idea was simple: while you're on a c
 
 ## What I learned
 
-I'd built apps before, but never one that fights the operating system for every capability. Platform limits are part of the design, not an afterthought: check what the OS will actually allow before you promise a feature. And the scale surprised me. Out of 7,100+ registrations and 4,400+ ideas from across the country, getting into the top 10 at my first national hackathon, and the longest one I've done, meant a lot.
+I'd built apps before, but never one that fights the operating system for every capability. Platform limits are part of the design, not an afterthought: check what the OS will actually allow before you promise a feature. And the scale surprised me: 7,100+ registrations and 4,400+ ideas from across the country. Finishing in the top two of the cybersecurity track, and so in the top 10 overall, at my first national hackathon and the longest one I've done meant a lot.
 
 Getting this to real users would need real infrastructure behind it: shared threat intelligence, number reputation, and a way to hear calls that the platform actually supports.

@@ -2,10 +2,10 @@
 title: Top 10 Finalist
 org: NMIT Hacks 2026
 kind: hackathon
-period: '2026'
-date: '2026'
+period: May 2026
+date: 2026-05
 mark: TOP 10
-summary: Led the development of RakshakX, a privacy-first AI cybersecurity platform, securing a Top 10 finish among thousands of nationwide entries.
+summary: Top two in the cybersecurity track with RakshakX, an on-device fraud detection app, out of 4,400+ ideas nationwide. My first build in cybersecurity, taken to the offline finals in Bengaluru as team InnovateX.
 order: 4
 project: rakshakx
 ---
