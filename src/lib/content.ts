@@ -257,7 +257,8 @@ const projectSchema = z.object({
   event: optionalText,
   metrics: z.array(z.object({ value: text, label: z.string() })).default([]),
   hallmark: optionalText,
-  featured: z.boolean().default(false),
+  /** true, or a number for its place among the featured builds (1 first). */
+  featured: z.union([z.boolean(), z.number().int().positive()]).default(false),
   draft: z.boolean().default(false),
 });
 
@@ -288,6 +289,12 @@ export const getProjects = cache((): Project[] => {
   const num = (c: string) => Number(c.match(/\d+/)?.[0] ?? 0);
   return coded.sort((a, b) => newestFirst(a, b) || num(b.code) - num(a.code));
 });
+
+/** Featured builds, in the order their `featured` numbers give (plain `true` goes last). */
+export function featuredFirst<T extends { featured: boolean | number }>(items: T[]): T[] {
+  const rank = (f: boolean | number) => (typeof f === "number" ? f : 999);
+  return items.filter((p) => p.featured !== false).sort((a, b) => rank(a.featured) - rank(b.featured));
+}
 
 export const getProject = (slug: string) => getProjects().find((p) => p.slug === slug);
 

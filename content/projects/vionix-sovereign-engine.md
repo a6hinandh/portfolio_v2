@@ -17,6 +17,7 @@ role: Solver engine, benchmarks, dashboard
 team: VioniX
 status: Under review
 hallmark: Smart India Hackathon 2026
+featured: 4
 ---
 
 ## The problem

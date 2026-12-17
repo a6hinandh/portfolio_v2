@@ -5,7 +5,7 @@ import { PageHero } from "@/components/forge/PageHero";
 import { SectionHead } from "@/components/forge/SectionHead";
 import { Hallmarks } from "@/components/home/Hallmarks";
 import { MaskReveal, Reveal } from "@/components/motion";
-import { getAchievements, getCertifications, getEducation, getPrinciples, getProfile } from "@/lib/content";
+import { getAchievements, getCertifications, getEducation, getExperience, getPrinciples, getProfile } from "@/lib/content";
 
 export const metadata: Metadata = {
   title: "About",
@@ -17,6 +17,7 @@ export default function AboutPage() {
   const story = site.story;
   const values = getPrinciples();
   const education = getEducation();
+  const experience = getExperience();
   const beyond = getAchievements();
   const certifications = getCertifications();
   // Every certificate and event photo dropped into public/achievements/<name>/.
@@ -96,9 +97,62 @@ export default function AboutPage() {
       </section>
 
       {/* Education ------------------------------------------------------ */}
+      {/* Experience ------------------------------------------------------ */}
+      {experience.length ? (
+        <section className="section-y">
+          <div className="rail">
+            <SectionHead code="02 · Experience" title="Where I've" hot="worked" />
+            <ol>
+              {experience.map((job, i) => {
+                const photos = [job.media.cover, ...job.media.gallery].filter((src): src is string => Boolean(src));
+                return (
+                  <Reveal
+                    key={job.slug}
+                    as="li"
+                    delay={i * 0.06}
+                    className="grid gap-x-10 gap-y-4 border-t border-cream/10 py-10 first:border-t-0 first:pt-0 md:grid-cols-[14rem_minmax(0,1fr)]"
+                  >
+                    <div>
+                      <p className="index-label text-ember-500">{job.period}</p>
+                      <p className="mt-2 text-[0.95rem] text-cream-dim">{job.org}</p>
+                    </div>
+                    <div>
+                      <h3 className="font-stamp text-stamp-md text-cream">{job.role}</h3>
+                      {job.points.length ? (
+                        <ul className="mt-5 max-w-[68ch] space-y-2.5 text-[0.95rem] leading-relaxed text-cream-dim">
+                          {job.points.map((point) => (
+                            <li key={point} className="flex gap-3">
+                              <span aria-hidden className="mt-[0.75em] h-px w-3 shrink-0 bg-ember-500" />
+                              <span>{point}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      ) : null}
+                      {job.stack.length ? (
+                        <p className="mt-5 font-mono text-[0.75rem] leading-relaxed text-cream-faint">{job.stack.join(" · ")}</p>
+                      ) : null}
+                      {photos.length ? (
+                        <ul className="mt-6 grid grid-cols-2 gap-3 md:grid-cols-3">
+                          {photos.map((src, n) => (
+                            <li key={src} className="overflow-hidden rounded-md bg-ink-900">
+                              {/* eslint-disable-next-line @next/next/no-img-element -- photos come in any shape */}
+                              <img src={src} alt={`${job.org}, photo ${n + 1}`} loading="lazy" className="aspect-[4/3] w-full object-cover" />
+                            </li>
+                          ))}
+                        </ul>
+                      ) : null}
+                    </div>
+                  </Reveal>
+                );
+              })}
+            </ol>
+          </div>
+        </section>
+      ) : null}
+
       <section className="section-y">
         <div className="rail">
-          <SectionHead code="02 · Education" title="Where the" hot="theory comes from" />
+          <SectionHead code="03 · Education" title="Where the" hot="theory comes from" />
           <Reveal>
             <div>
               <div className="grid gap-8 md:grid-cols-[minmax(0,1fr)_auto]">
@@ -139,7 +193,7 @@ export default function AboutPage() {
       {/* Hallmarks ------------------------------------------------------- */}
       <section className="section-y">
         <div className="rail">
-          <SectionHead code="03 · Hallmarks" title="Community" hot="& wins" />
+          <SectionHead code="04 · Hallmarks" title="Community" hot="& wins" />
           <Hallmarks entries={beyond} />
         </div>
       </section>
@@ -148,7 +202,7 @@ export default function AboutPage() {
       {wall.length > 0 ? (
         <section className="section-y">
           <div className="rail">
-            <SectionHead code="03b · The workshop wall" title="From the" hot="floor" />
+            <SectionHead code="04b · The workshop wall" title="From the" hot="floor" />
             <ul className="columns-2 gap-3 md:columns-3 lg:columns-4 [&>li]:mb-3">
               {wall.map(({ src, a }, i) => (
                 <Reveal key={src} as="li" delay={Math.min(i * 0.04, 0.3)} className="break-inside-avoid">
@@ -185,7 +239,7 @@ export default function AboutPage() {
       {/* Certifications -------------------------------------------------- */}
       <section className="section-y">
         <div className="rail">
-          <SectionHead code="04 · Certifications" title="Formal" hot="training" />
+          <SectionHead code="05 · Certifications" title="Formal" hot="training" />
           <ul>
             {certifications.map((c, i) => (
               <Reveal

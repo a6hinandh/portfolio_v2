@@ -17,6 +17,7 @@ role: Architecture, core pipeline, integration
 team: 5 people
 status: In progress
 hallmark: Artificial Intelligence course project
+featured: 5
 ---
 
 ## Where it started

@@ -18,7 +18,7 @@ team: 2 people
 duration: 3 weeks, then a 2.0 rework
 status: Live
 hallmark: First full-stack product
-featured: true
+featured: 1
 ---
 
 ## The problem

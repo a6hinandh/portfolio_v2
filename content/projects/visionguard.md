@@ -14,7 +14,6 @@ stack:
 - Docker
 team: Solo
 status: In progress
-featured: true
 ---
 
 ## Where it started

@@ -17,7 +17,7 @@ role: Built the GraphRAG pipeline with a teammate, role-based answers and the da
 duration: Hackathon, then rebuilt
 status: Live
 hallmark: Smart India Hackathon 2025
-featured: false
+featured: 6
 ---
 
 ## The problem

@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import { PageHero } from "@/components/forge/PageHero";
 import { SectionHead } from "@/components/forge/SectionHead";
-import { ForgedPlate } from "@/components/work/ForgedPlate";
+import { FeaturedCard } from "@/components/work/FeaturedCard";
 import { Armory } from "@/components/work/Armory";
 import { Upstream } from "@/components/work/Upstream";
 import { Reveal } from "@/components/motion";
-import { getOpenSource, getProjects, toCard } from "@/lib/content";
+import { featuredFirst, getOpenSource, getProjects, toCard } from "@/lib/content";
 
 export const metadata: Metadata = {
   title: "Work",
@@ -14,7 +14,7 @@ export const metadata: Metadata = {
 
 export default function WorkPage() {
   const ledger = getProjects().map(toCard);
-  const featured = ledger.filter((e) => e.featured);
+  const featured = featuredFirst(ledger);
   const hackathons = ledger.filter((e) => e.type === "Hackathon").length;
   const years = Array.from(new Set(ledger.map((e) => e.year))).sort();
   const upstream = getOpenSource();
@@ -24,16 +24,16 @@ export default function WorkPage() {
       <PageHero
         code="The armoury"
         title="Work"
-        intro={`${ledger.length} builds between ${years[0]} and ${years[years.length - 1]}, ${hackathons} of them made against a hackathon clock. Every one of them shipped to a repository.`}
+        intro={`${ledger.length} builds between ${years[0]} and ${years[years.length - 1]}, ${hackathons} of them made against a hackathon clock.`}
       />
 
       <section className="section-y">
         <div className="rail">
           <SectionHead code="01 · Best of the batch" title="The" hot="flagships" />
-          <div className="grid gap-4 md:gap-5 lg:grid-cols-2">
+          <div className="grid gap-4 sm:grid-cols-2 md:gap-5 lg:grid-cols-3">
             {featured.map((entry, i) => (
-              <Reveal key={entry.code} delay={(i % 2) * 0.08}>
-                <ForgedPlate entry={entry} />
+              <Reveal key={entry.code} delay={(i % 3) * 0.06}>
+                <FeaturedCard entry={entry} />
               </Reveal>
             ))}
           </div>

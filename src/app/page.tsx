@@ -8,9 +8,9 @@ import { Hallmarks } from "@/components/home/Hallmarks";
 import { HeatMap } from "@/components/home/HeatMap";
 import { getContributions } from "@/lib/github";
 import { SectionHead } from "@/components/forge/SectionHead";
-import { ForgedPlate } from "@/components/work/ForgedPlate";
+import { FeaturedCard } from "@/components/work/FeaturedCard";
 import { MaskReveal, Reveal } from "@/components/motion";
-import { getAchievements, getProfile, getProjects, getSkills, getTimeline, toCard } from "@/lib/content";
+import { featuredFirst, getAchievements, getProfile, getProjects, getSkills, getTimeline, toCard } from "@/lib/content";
 
 export default async function Home() {
   const site = getProfile();
@@ -20,7 +20,7 @@ export default async function Home() {
   const beyond = getAchievements();
   const story = site.story;
   const contributions = await getContributions(site.githubUser);
-  const featured = ledger.filter((e) => e.featured);
+  const featured = featuredFirst(ledger);
 
   const personJsonLd = {
     "@context": "https://schema.org",
@@ -51,10 +51,10 @@ export default async function Home() {
             href="/work"
             hrefLabel={`All ${ledger.length} builds`}
           />
-          <div className="grid gap-4 md:gap-5 lg:grid-cols-2">
+          <div className="grid gap-4 sm:grid-cols-2 md:gap-5 lg:grid-cols-3">
             {featured.map((entry, i) => (
-              <Reveal key={entry.code} delay={(i % 2) * 0.08} className={i === 0 ? "lg:col-span-2" : ""}>
-                <ForgedPlate entry={entry} wide={i === 0} />
+              <Reveal key={entry.code} delay={(i % 3) * 0.06}>
+                <FeaturedCard entry={entry} />
               </Reveal>
             ))}
           </div>

@@ -25,7 +25,7 @@ metrics:
 - value: 4,400+
   label: Ideas submitted
 hallmark: Top 10 · NMIT Hacks 2026
-featured: true
+featured: 2
 ---
 
 ## The problem

@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import { Reveal } from "@/components/motion";
 import fs from "node:fs";
 import path from "node:path";
-import { getCertifications, getEducation, getExperience, getProfile, getProjects, getSkills } from "@/lib/content";
+import { featuredFirst, getCertifications, getEducation, getExperience, getProfile, getProjects, getSkills } from "@/lib/content";
 
 export function generateMetadata(): Metadata {
   const site = getProfile();
@@ -24,7 +24,7 @@ export default function ResumePage() {
   const experience = getExperience();
   const skillGroups = getSkills();
   const certifications = getCertifications();
-  const flagships = getProjects().filter((e) => e.featured);
+  const flagships = featuredFirst(getProjects());
   // The PDF button only appears once public/resume.pdf exists.
   const hasPdf = fs.existsSync(path.join(process.cwd(), "public", "resume.pdf"));
 

@@ -20,7 +20,6 @@ team: 4 people
 duration: Hackathon, then months of rework
 status: Live
 hallmark: Bharatiya Antariksh Hackathon 2025
-featured: true
 ---
 
 ## The problem
