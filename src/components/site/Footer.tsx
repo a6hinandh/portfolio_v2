@@ -10,6 +10,10 @@ import { navLinks } from "@/lib/nav";
 import type { Profile } from "@/lib/content";
 
 type Ember = { ch: string; x: number; y: number; r: number };
+type Status = "idle" | "sending" | "sent" | "failed";
+
+/** The contact service (portfolio_a6hinandh_contact): emails each message to me. */
+const CONTACT_URL = process.env.NEXT_PUBLIC_CONTACT_URL ?? "https://portfolio-a6hinandh-contact.onrender.com";
 
 const EXAMPLES = [
   "a tool that turns lecture notes into flashcards",
@@ -20,13 +24,18 @@ const EXAMPLES = [
 
 /**
  * The furnace. Everything on the site came out of here, and this is where a
- * new idea goes in: type it, throw it in, and it becomes an email to me.
+ * new idea goes in: type it, say who you are, throw it in, and it arrives in my
+ * inbox through the contact service. If that fails, the address is right there.
  */
 export function Footer({ site }: { site: Pick<Profile, "name" | "email" | "location" | "version" | "socials"> }) {
   const reduce = useReducedMotion();
   const [idea, setIdea] = useState("");
   const [burning, setBurning] = useState<Ember[] | null>(null);
-  const [sent, setSent] = useState(false);
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [trap, setTrap] = useState("");
+  const [status, setStatus] = useState<Status>("idle");
+  const [sentTo, setSentTo] = useState("");
   const [copied, setCopied] = useState(false);
   const [hint, setHint] = useState("");
   const formRef = useRef<HTMLFormElement>(null);
@@ -34,6 +43,25 @@ export function Footer({ site }: { site: Pick<Profile, "name" | "email" | "locat
   const mouthRef = useRef<HTMLDivElement>(null);
   const furnaceRef = useRef<HTMLDivElement>(null);
   const copyRef = useRef<HTMLButtonElement>(null);
+  const emailRef = useRef<HTMLInputElement>(null);
+  const woke = useRef(false);
+
+  // The service sleeps when idle; wake it as soon as someone comes near the furnace.
+  useEffect(() => {
+    const el = formRef.current;
+    if (!el) return;
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting || woke.current) return;
+        woke.current = true;
+        fetch(CONTACT_URL, { mode: "no-cors" }).catch(() => {});
+        io.disconnect();
+      },
+      { rootMargin: "600px 0px" },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
 
   // A typed-out placeholder, so the field shows what kind of thing belongs in it.
   useEffect(() => {
@@ -65,14 +93,19 @@ export function Footer({ site }: { site: Pick<Profile, "name" | "email" | "locat
     return () => window.clearTimeout(t);
   }, [reduce]);
 
+  const shake = (focus?: HTMLInputElement | null) => {
+    if (formRef.current) animate(formRef.current, { x: [0, -10, 9, -6, 4, 0] }, { duration: 0.4 });
+    focus?.focus();
+  };
+
   const submit = (e: FormEvent) => {
     e.preventDefault();
+    if (status === "sending") return;
     const text = idea.trim();
-    if (!text) {
-      if (formRef.current) animate(formRef.current, { x: [0, -10, 9, -6, 4, 0] }, { duration: 0.4 });
-      inputRef.current?.focus();
-      return;
-    }
+    const from = email.trim();
+    if (!text) return shake(inputRef.current);
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(from)) return shake(emailRef.current);
+
     // Each letter gets its own fall, decided once here rather than on every render.
     setBurning(
       Array.from(text.slice(0, 70)).map((ch) => ({
@@ -82,17 +115,37 @@ export function Footer({ site }: { site: Pick<Profile, "name" | "email" | "locat
         r: (Math.random() - 0.5) * 140,
       })),
     );
+    setStatus("sending");
     setIdea("");
 
-    const open = () => {
-      const subject = encodeURIComponent(`An idea to build: ${text.slice(0, 80)}`);
-      const body = encodeURIComponent(`Hi ${site.name},\n\nI've got an idea:\n\n${text}\n\n`);
-      window.location.href = `mailto:${site.email}?subject=${subject}&body=${body}`;
-      setSent(true);
-      setBurning(null);
-    };
+    // A filled honeypot means a bot: play the animation, send nothing.
+    const request = trap
+      ? Promise.resolve(true)
+      : fetch(`${CONTACT_URL}/api/contact`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ name: name.trim() || "Someone from the portfolio", email: from, message: text }),
+          signal: AbortSignal.timeout(75_000),
+        })
+          .then((r) => r.ok)
+          .catch(() => false);
 
-    if (reduce) return open();
+    // The fire takes at least as long as the animation, however fast the server is.
+    const shown = new Promise((r) => window.setTimeout(r, reduce ? 0 : 1500));
+    Promise.all([request, shown]).then(([ok]) => {
+      setBurning(null);
+      if (ok) {
+        setSentTo(from);
+        setStatus("sent");
+        setName("");
+        setEmail("");
+      } else {
+        setIdea(text);
+        setStatus("failed");
+      }
+    });
+
+    if (reduce) return;
 
     // The idea falls into the fire, the fire flares, sparks go up.
     window.setTimeout(() => {
@@ -109,7 +162,6 @@ export function Footer({ site }: { site: Pick<Profile, "name" | "email" | "locat
         }
       }
     }, 650);
-    window.setTimeout(open, 1500);
   };
 
   const copy = async () => {
@@ -181,12 +233,13 @@ export function Footer({ site }: { site: Pick<Profile, "name" | "email" | "locat
             viewport={{ once: true }}
             transition={{ duration: 0.7, delay: 0.3 }}
           >
-            Write yours down and throw it in. It lands in my inbox, and we&apos;ll see what it turns into.
+            Write yours down and throw it in. It lands in my inbox, and I&apos;ll write back.
           </m.p>
 
           {/* The idea ------------------------------------------------------ */}
           <div className="relative mx-auto mt-10 max-w-2xl">
             <form
+              id="idea-form"
               ref={formRef}
               onSubmit={submit}
               className="group/idea flex items-center gap-2 rounded-full border border-cream/20 bg-ink-950/70 p-1.5 pl-6 backdrop-blur-md transition-colors focus-within:border-ember-500/80"
@@ -203,7 +256,7 @@ export function Footer({ site }: { site: Pick<Profile, "name" | "email" | "locat
                 value={idea}
                 onChange={(e) => {
                   setIdea(e.target.value);
-                  setSent(false);
+                  if (status !== "sending") setStatus("idle");
                 }}
                 placeholder={reduce ? EXAMPLES[0] : hint || " "}
                 maxLength={240}
@@ -212,13 +265,69 @@ export function Footer({ site }: { site: Pick<Profile, "name" | "email" | "locat
               />
               <button
                 type="submit"
-                className="index-label tap shrink-0 gap-2 rounded-full bg-ember-500 px-5 font-semibold text-ink-950 transition-colors hover:bg-ember-400 md:px-6"
+                disabled={status === "sending"}
+                className="index-label tap shrink-0 disabled:opacity-60 gap-2 rounded-full bg-ember-500 px-5 font-semibold text-ink-950 transition-colors hover:bg-ember-400 md:px-6"
               >
-                <span className="hidden sm:inline">Throw it in</span>
+                <span className="hidden sm:inline">{status === "sending" ? "Burning" : "Throw it in"}</span>
                 <span className="sm:hidden">Send</span>
                 <span aria-hidden>↓</span>
               </button>
             </form>
+
+            {/* Who it's from: opens once there's an idea, so the furnace stays one line until then. */}
+            <m.div
+              initial={false}
+              animate={idea || name || email || status === "sending" || status === "failed" ? { height: "auto", opacity: 1 } : { height: 0, opacity: 0 }}
+              transition={{ duration: 0.45, ease: EASE }}
+              className="overflow-hidden"
+            >
+              <div className="grid gap-2 pt-3 sm:grid-cols-2">
+                <label htmlFor="from-name" className="sr-only">
+                  Your name
+                </label>
+                <input
+                  id="from-name"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  placeholder="Your name"
+                  maxLength={80}
+                  autoComplete="name"
+                  form="idea-form"
+                  className="rounded-full border border-cream/15 bg-ink-950/70 px-5 py-2.5 text-[0.95rem] text-cream outline-none backdrop-blur-md transition-colors placeholder:text-cream-faint focus:border-ember-500/80"
+                  style={{ borderRadius: 9999 }}
+                />
+                <label htmlFor="from-email" className="sr-only">
+                  Your email, so I can reply
+                </label>
+                <input
+                  ref={emailRef}
+                  id="from-email"
+                  type="email"
+                  value={email}
+                  onChange={(e) => {
+                    setEmail(e.target.value);
+                    if (status === "failed") setStatus("idle");
+                  }}
+                  placeholder="Your email, so I can reply"
+                  maxLength={120}
+                  autoComplete="email"
+                  inputMode="email"
+                  form="idea-form"
+                  className="rounded-full border border-cream/15 bg-ink-950/70 px-5 py-2.5 text-[0.95rem] text-cream outline-none backdrop-blur-md transition-colors placeholder:text-cream-faint focus:border-ember-500/80"
+                  style={{ borderRadius: 9999 }}
+                />
+              </div>
+              {/* Honeypot: hidden from people, irresistible to bots. */}
+              <input
+                aria-hidden
+                tabIndex={-1}
+                value={trap}
+                onChange={(e) => setTrap(e.target.value)}
+                autoComplete="off"
+                name="website"
+                className="absolute -left-[9999px] h-0 w-0 opacity-0"
+              />
+            </m.div>
 
             {/* The letters falling into the fire */}
             {burning ? (
@@ -246,7 +355,17 @@ export function Footer({ site }: { site: Pick<Profile, "name" | "email" | "locat
             ) : null}
 
             <p aria-live="polite" className="index-label mt-4 min-h-5 text-cream-dim">
-              {sent ? "It's in the fire — your mail app should be open. Hit send and I'll reply." : null}
+              {status === "sending" ? "Into the fire…" : null}
+              {status === "sent" ? `It's in the fire. I'll reply to ${sentTo}.` : null}
+              {status === "failed" ? (
+                <>
+                  The fire went out on my side. Your words are still in the box: try again, or{" "}
+                  <a href={`mailto:${site.email}?body=${encodeURIComponent(idea)}`} className="u-drawn text-cream hover:text-ember-300">
+                    email me directly
+                  </a>
+                  .
+                </>
+              ) : null}
             </p>
           </div>
 
