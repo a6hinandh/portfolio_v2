@@ -4,17 +4,19 @@ university: Indian Institute of Information Technology Kottayam
 degree: B.Tech in Computer Science and Engineering
 specialization: Specialization in Artificial Intelligence and Data Science
 period: 2024 — 2028
-cgpa: 9.64 / 10
+cgpa: 9.63 / 10
 coursework:
-- Data Structures
-- Operating Systems
+- Machine Learning
+- Artificial Intelligence
 - Design and Analysis of Algorithms
+- Data Structures
+- Cloud Computing
+- Data Warehousing and Data Mining
+- Software Architecture
 - Database Management Systems
+- Operating Systems
 - Computer Networks
-- Theory of Computation
-- Compiler Design
-- Object Oriented Analysis and Design
-- Probability and Statistics
-- Discrete Mathematics
 - Quantum Computing
+- Probability, Statistics and Random Processes
+- Linear Algebra
 ---

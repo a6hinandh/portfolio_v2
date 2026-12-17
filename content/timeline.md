@@ -1,11 +1,6 @@
 ---
 # The heat record on the home page. Newest first. kind: education | role | milestone
 entries:
-- period: July 2026 — present
-  title: Learning Coordinator
-  org: TinkerHub
-  kind: role
-  summary: Joined the campus community team to help shape learning initiatives, study jams, and collaborative technical experiences.
 - period: May 2026 - July 2026
   title: From Prototypes to Products
   org: Independent
