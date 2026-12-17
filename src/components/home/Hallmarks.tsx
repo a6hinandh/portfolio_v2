@@ -12,7 +12,7 @@ import type { Achievement } from "@/lib/content";
  */
 export function Hallmarks({ entries }: { entries: Achievement[] }) {
   return (
-    <ul className="grid gap-x-6 gap-y-14 sm:grid-cols-2 lg:grid-cols-5">
+    <ul className={`grid gap-x-6 gap-y-14 sm:grid-cols-2 ${entries.length <= 3 ? "lg:grid-cols-3" : entries.length === 4 ? "lg:grid-cols-4" : "lg:grid-cols-5"}`}>
       {entries.map((e, i) => (
         <Hallmark key={e.code} entry={e} index={i} />
       ))}

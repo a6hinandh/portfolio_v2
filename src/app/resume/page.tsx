@@ -98,7 +98,7 @@ export default function ResumePage() {
 
       <Section title="Experience">
         {experience.map((job) => (
-          <Entry key={job.role} heading={job.role} sub={job.org} right={job.period}>
+          <Entry key={job.slug} heading={job.role} sub={job.org} right={job.period}>
             <ul className="mt-2 space-y-1.5 text-[0.9375rem] text-cream-dim print:text-neutral-700">
               {job.points.map((point) => (
                 <li key={point} className="flex gap-3">
@@ -110,9 +110,11 @@ export default function ResumePage() {
                 </li>
               ))}
             </ul>
-            <p className="mt-3 font-mono text-[0.75rem] leading-relaxed text-cream-faint print:text-neutral-500">
-              {job.stack.join(" · ")}
-            </p>
+            {job.stack.length ? (
+              <p className="mt-3 font-mono text-[0.75rem] leading-relaxed text-cream-faint print:text-neutral-500">
+                {job.stack.join(" · ")}
+              </p>
+            ) : null}
           </Entry>
         ))}
       </Section>
